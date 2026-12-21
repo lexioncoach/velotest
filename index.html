@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<!-- saved from url=(0095)file:///C:/Users/HP/OneDrive%20-%20Nottingham%20Trent%20University/Documents/velochat/velo.html -->
+<html lang="en" class="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Velo">
+  <meta name="theme-color" content="#ffffff">
+
+  <title>Velo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #050507; --bg: #0b0b0e; --panel: #101013; --panel2: #1a1a1f; --raised: #1a1a1f;
+      --hair: #1a1a20; --line: #26262d; --line-strong: #3a3a42; --line-hi: #4a4a54;
+      --text: #f2f2f5; --text2: #d4d4dc; --text3: #a0a0aa; --muted: #8e8e98; --faint: #6c6c76;
+      --amber: #f6aa38; --accent: #f6aa38;
+      --font: "Avenir Next", "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--raised), #050507 55%);
+      font-family: var(--font);
+      color: var(--text);
+    }
+
+    .phone {
+      width: 352px;
+      border-radius: 44px;
+      padding: 12px;
+      background: #050507;
+      box-shadow: 0 18px 56px rgba(0,0,0,0.56), 0 0 0 1px var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      height: 670px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 18px 4px;
+      color: var(--text2);
+      font-size: 11px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px 10px;
+    }
+
+    .logo { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 82px;
+      border-right: 1px solid var(--line);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      transition: width 220ms ease;
+    }
+
+    .sidebar.is-collapsed {
+      width: 18px;
+      border-right-color: transparent;
+    }
+
+    .hammer-wrap {
+      width: 52px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 170ms ease, transform 220ms ease;
+    }
+
+    .sidebar.is-collapsed .hammer-wrap {
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+    }
+
+    .hammer-toggle {
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      width: 13px;
+      height: 8px;
+      border: none;
+      border-radius: 1px;
+      background: var(--accent);
+      transform: translateY(-50%) rotate(18deg);
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+      z-index: 6;
+    }
+
+    .hammer {
+      width: 46px;
+      height: 88px;
+      position: relative;
+      background: transparent;
+      touch-action: none;
+    }
+
+    .h-line { position: absolute; background: #fff; z-index: 0; }
+    .h-mid-h { left: 8px; right: 7px; top: 35px; height: 2px; }
+    .h-mid-v { left: calc(50% - 1px); top: 13px; width: 2px; height: 22px; }
+    .h-left-v { left: 8px; top: 36px; width: 2px; height: 24px; }
+    .h-right-v { right: 7px; top: 36px; width: 2px; height: 24px; }
+    .h-bottom-h { left: 8px; right: 7px; top: 66px; height: 2px; }
+
+    .h-node {
+      position: absolute;
+      border: none;
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .h-node:hover { transform: scale(1.05); }
+    .h-node.active { transform: scale(1.08); filter: brightness(1.08) saturate(1.08); }
+
+    .h-top { width: 13px; height: 8px; left: calc(50% - 6.5px); top: 5px; background: var(--amber); }
+    .h-mid-left { width: 14px; height: 14px; border-radius: 50%; left: 1px; top: 28px; background: #d93545; }
+    .h-mid-right { width: 13px; height: 13px; border-radius: 50%; right: 1px; top: 29px; background: #73bdf0; }
+    .h-bottom-left { width: 15px; height: 15px; border-radius: 50%; left: 1px; top: 60px; background: #62d955; }
+    .h-bottom-right { width: 13px; height: 13px; border-radius: 50%; right: 1px; top: 60px; background: #7258c9; }
+
+    .h-center-dot {
+      position: absolute;
+      width: 6px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--bg);
+      left: calc(50% - 3px);
+      top: 47px;
+      z-index: 1;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px 10px;
+      container-type: inline-size;
+    }
+
+    .view {
+      display: none;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: none;
+    }
+
+    .scroll::-webkit-scrollbar { display: none; }
+
+    .person-head { padding: 4px 2px 10px; }
+    .person-title { font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+    .person-title.with-avatar { display: flex; align-items: center; gap: 10px; }
+    .person-title.with-avatar small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 400; }
+    .person-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--world); }
+    .person-tabs { display: flex; gap: 8px; }
+    .person-tab { font: inherit; font-size: 11px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+    .person-tab.active { background: var(--hair); border-color: var(--line-strong); color: var(--text); }
+
+    #view-person { --world: var(--amber); }
+    .note { display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 10px; color: var(--muted); }
+    .note b { font-size: 11px; color: var(--text); }
+    .chat { display: flex; flex-direction: column; gap: 10px; }
+    .msg { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; }
+    .msg.you { align-self: flex-end; align-items: flex-end; }
+    .bubble { font-size: 11px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; }
+    .bubble.them { background: var(--hair); border: 1px solid var(--line); color: var(--text); border-bottom-left-radius: 4px; }
+    .bubble.you { background: color-mix(in srgb, var(--world) 15%, var(--bg)); border: 1px solid color-mix(in srgb, var(--world) 32%, transparent); color: var(--text); border-bottom-right-radius: 4px; }
+    .stamp { font-size: 9px; color: var(--faint); margin-top: 4px; }
+    .prompt { font: inherit; font-size: 10px; padding: 6px 9px; border-radius: 999px; background: var(--hair); border: 1px solid var(--line-strong); color: var(--text2); cursor: pointer; }
+    .composer { position: relative; flex-shrink: 0; margin-top: 8px; display: flex; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+    .composer[hidden], .express-menu[hidden] { display: none; }
+    .composer-main { flex: 1; min-width: 0; background: var(--bg); border-radius: 10px; padding: 7px 8px; }
+    .express-btn { display: flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: none; border: none; cursor: pointer; margin-bottom: 7px; }
+    .input-row { display: flex; align-items: center; gap: 6px; }
+    .icon-btn, .send-btn { width: 28px; height: 28px; border-radius: 50%; border: none; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
+    .icon-btn { background: var(--hair); color: var(--text3); }
+    .send-btn { background: var(--world); color: #fff; }
+    .msg-input { flex: 1; min-width: 0; height: 28px; border-radius: 999px; border: none; background: var(--hair); color: var(--text); font: inherit; font-size: 11px; padding: 0 11px; outline: none; }
+    .msg-input::placeholder { color: var(--faint); }
+    .express-menu { position: absolute; left: 10px; right: 10px; bottom: calc(100% + 6px); display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 9px; z-index: 5; }
+
+    .bottom {
+      height: 58px;
+      border-top: 1px solid var(--hair);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .bottom-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .bottom-icon {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .bottom-label { font-size: 10px; color: inherit; }
+    .bottom-item { color: var(--faint); }
+    .bottom-item.active { color: var(--text); }
+    .bottom-item svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ==========================================================================
+       PROFILE VIEW — PULSE & SCRAPBOOK DESIGN
+       ========================================================================== */
+    #view-profile .scroll { padding: 2px 2px 10px; }
+
+    .me {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .me-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--raised);
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .me-av img { width: 100%; height: 100%; object-fit: cover; }
+    .me-info { flex: 1; min-width: 0; }
+    .me-name { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+    .me-sub { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .gear-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text3);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .gear-btn:hover { border-color: var(--line-strong); color: var(--text); }
+
+    /* Scrapbook & Journal Tabs */
+    .ptabs {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .ptabs button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      color: var(--faint);
+      padding: 0 0 7px;
+      cursor: pointer;
+      border-bottom: 1.5px solid transparent;
+      margin-bottom: -1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ptabs button span {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--faint);
+    }
+    .ptabs button.on {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+    .ptabs button.on span {
+      color: var(--text3);
+    }
+
+    /* 4:5 Scrapbook Moments Grid */
+    .moments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .tile {
+      aspect-ratio: 4 / 5;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--w) 20%, var(--bg));
+      display: flex;
+      align-items: flex-end;
+      padding: 6px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.16s ease;
+    }
+    .tile:active { transform: scale(0.97); }
+    .tile::after {
+      content: "";
+      position: absolute;
+      inset: 28% 0 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.86));
+    }
+    .tile img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .tile-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 2;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--w);
+      box-shadow: 0 0 0 1.5px rgba(5, 5, 7, 0.72);
+    }
+    .tile span {
+      position: relative;
+      z-index: 1;
+      font-size: 9.5px;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+
+    /* Editorial Journal Entries */
+    .entry {
+      display: flex;
+      gap: 10px;
+      padding: 9px 0 9px 10px;
+      border-bottom: 1px solid var(--hair);
+      border-left: 2px solid var(--w, var(--line-strong));
+      margin-bottom: 6px;
+    }
+    .entry.is-miss {
+      border-left-style: dashed;
+    }
+    .entry .d {
+      width: 40px;
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--faint);
+      padding-top: 1px;
+    }
+    .entry p {
+      flex: 1;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text2);
+    }
+    .entry .miss-act {
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--w, var(--amber));
+      margin-left: 5px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Sheet additions for Moment detail & Settings */
+    .msheet-img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+    }
+    .msheet-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+    .msheet-tag i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--w);
+    }
+    .msheet-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 19px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .msheet-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text3);
+      margin-bottom: 14px;
+    }
+    .msheet-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .msheet-actions .hbtn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hair);
+    }
+    .set-row:last-child { border-bottom: none; }
+    .set-lbl b { display: block; font-size: 12px; color: var(--text); font-weight: 600; }
+    .set-lbl span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .seg button {
+      font: inherit;
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg button.on {
+      background: var(--raised);
+      color: var(--text);
+    }
+    .tog {
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--hair);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tog::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .tog.on {
+      background: color-mix(in srgb, var(--amber) 24%, var(--bg));
+      border-color: var(--amber);
+    }
+    .tog.on::after {
+      transform: translateX(14px);
+      background: var(--amber);
+    }
+
+    /* ==========================================================================
+       PLANS, EXPLORE, HOME & SHEETS
+       ========================================================================== */
+    #view-plans .scroll { padding: 2px 2px 6px; }
+    .pchips { display: flex; gap: 14px; margin: 8px 0 12px; overflow-x: auto; scrollbar-width: none; }
+    .pchips button { font: inherit; font-size: 11px; display: flex; align-items: center; gap: 6px; background: none; border: none; color: var(--faint); padding: 0 0 4px; border-bottom: 1.5px solid transparent; cursor: pointer; white-space: nowrap; }
+    .pchips button i { width: 6px; height: 6px; border-radius: 50%; }
+    .pchips button.on { color: var(--text); border-bottom-color: var(--text); }
+    .plan-line { font-size: 11px; color: var(--amber); margin: 2px 0 12px; line-height: 1.4; }
+    .plan-add { display: flex; gap: 6px; margin-bottom: 14px; }
+    .plan-input { flex: 1; min-width: 0; height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 11px; padding: 0 10px; outline: none; }
+    .plan-input:focus { border-color: var(--line-hi); }
+    .plan-btn { font: inherit; font-size: 11px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--hair); color: var(--text); cursor: pointer; }
+    .pgroup { margin-bottom: 14px; }
+    .ph { font-size: 10px; color: var(--faint); margin-bottom: 2px; }
+    .plan { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+    .mk { background: none; border: none; color: var(--w); cursor: pointer; display: grid; place-items: center; padding: 0; flex-shrink: 0; }
+    .pt { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--text2); }
+    .plan-thumb { width: 36px; height: 45px; border-radius: 5px; object-fit: cover; flex-shrink: 0; }
+    .plan.done .pt { color: var(--faint); }
+    .pw { font-size: 10px; color: var(--faint); }
+    .when { font: inherit; font-size: 10px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px; max-width: 80px; }
+
+    #view-explore > .scroll { padding: 2px 2px 6px; }
+    .searchbox { display: flex; align-items: center; gap: 8px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 0 10px; margin: 8px 0 10px; color: var(--faint); }
+    .searchbox input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font: inherit; font-size: 12px; }
+    .searchbox:focus-within { border-color: var(--line-hi); }
+    .xpick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); }
+    .xpick button { font: inherit; font-size: 10px; display: flex; align-items: center; gap: 5px; background: var(--raised); border: 1px solid var(--line); color: var(--text2); border-radius: 999px; padding: 5px 9px; cursor: pointer; }
+    .xpick i { width: 6px; height: 6px; border-radius: 50%; }
+    .xdone { font-size: 10px; color: var(--amber); margin-top: 8px; }
+    .sharebtn { background: none; border: none; font: inherit; font-size: 10px; color: var(--amber); cursor: pointer; padding: 0; }
+
+    #view-home > .scroll { padding: 2px 2px 6px; }
+    .hbtn { font: inherit; font-size: 11px; text-decoration: none; color: var(--w); border: 1px solid var(--w); background: none; border-radius: 999px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+    .mini { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 12px; color: var(--w); background: color-mix(in srgb, var(--w) 16%, var(--bg)); border: 1px solid var(--w); overflow: hidden; }
+    .mini img { width: 100%; height: 100%; object-fit: cover; }
+    .mini.velo { color: var(--text3); border-color: var(--line-strong); background: var(--raised); font-style: italic; }
+
+    .sheet-bg { position: absolute; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(0,0,0,.62); opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+    .sheet-bg.open { opacity: 1; pointer-events: auto; }
+    .sheet { position: relative; width: 100%; max-height: 84%; overflow-y: auto; background: var(--panel); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 10px 18px 24px; transform: translateY(40px); transition: transform .34s cubic-bezier(.2,.8,.2,1); scrollbar-width: none; }
+    .sheet-bg.open .sheet { transform: none; }
+    .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 16px; cursor: pointer; }
+    .vhead { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 16px; }
+    .vav { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-family: Georgia, 'Times New Roman', serif; font-size: 30px; color: var(--w); background: color-mix(in srgb, var(--w) 16%, var(--bg)); border: 1.5px solid var(--w); overflow: hidden; }
+    .vav img { width: 100%; height: 100%; object-fit: cover; }
+    .vname { font-family: Georgia, 'Times New Roman', serif; font-size: 21px; margin-top: 10px; }
+    .vsub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .vabout { font-size: 11px; line-height: 1.5; color: var(--text3); margin: 9px 0 12px; max-width: 250px; }
+    .vpost { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
+    .vpt { flex: 1; min-width: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 14px; line-height: 1.25; }
+    .vpt span { display: block; font-family: inherit; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .vpost > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; margin-bottom: 2px; }
+    .vmoments { margin-bottom: 12px; }
+
+    /* polish */
+    .view.active { animation: viewIn .26s cubic-bezier(.2,.8,.2,1); }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    button, a.hbtn { -webkit-tap-highlight-color: transparent; transition: opacity .15s; }
+    button:active, a.hbtn:active { opacity: .65; }
+    :focus-visible { outline: 1.5px solid var(--amber); outline-offset: 2px; }
+    .mk { padding: 6px; margin: -6px; }
+    .sharebtn { padding: 6px 4px; margin: -6px -4px; }
+    .hammer-toggle::after { content: ""; position: absolute; inset: -14px -12px; }
+    .hint { font-size: 10px; color: var(--faint); margin: -6px 0 12px; }
+    .sheet-x { position: absolute; top: 10px; right: 14px; width: 30px; height: 30px; font: inherit; font-size: 20px; line-height: 1; color: var(--muted); background: var(--raised); border: none; border-radius: 50%; cursor: pointer; }
+    .ibtn { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--line-strong); color: var(--text); background: none; cursor: pointer; text-decoration: none; }
+    .ibtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: fill .2s ease; }
+    .ibtn.on svg { fill: currentColor; }
+    .ibtn.fill { background: none; color: var(--text); }
+    .vpost .ibtn { width: 28px; height: 28px; }
+    .vpost .ibtn svg { width: 14px; height: 14px; }
+    .composer { display: block; padding: 10px 12px 12px; }
+    .composer-main { background: none; padding: 0; }
+    .express-btn { display: block; font-size: 12px; font-weight: 600; margin: 0 0 8px 2px; padding: 0; }
+    .scroll { overscroll-behavior: contain; }
+    .chat .msg:last-child { animation: msgIn .24s cubic-bezier(.2,.8,.2,1); }
+    .xpick, .xdone, .express-menu:not([hidden]) { animation: pop .2s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .person-tab, .ptabs button, .pchips button, .bottom-item, .ibtn, .hbtn, .xsave, .plan-btn, .xpick button, .prompt, .wpill, .pulse-cta, .gear-btn { transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .15s ease; }
+    .msg-input, .plan-input, .searchbox { transition: border-color .2s ease; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* Home & Explore unified card */
+    .icard { display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 10px; overflow: hidden; cursor: pointer; }
+    .iph { position: relative; overflow: hidden; width: 100%; display: grid; place-items: center; color: var(--w); background: color-mix(in srgb, var(--w) 14%, var(--bg)); }
+    .iph svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+    .iph.sq { aspect-ratio: 1 / 1; }
+    .iph.pt { aspect-ratio: 4 / 5; }
+    .iph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .iprice { font-family: Georgia, 'Times New Roman', serif; font-size: 13px; color: var(--text); }
+    .ititle { display: flex; align-items: center; gap: 8px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; line-height: 1.25; margin-bottom: 4px; }
+    .ititle span { flex: 1; }
+    .chev { width: 6px; height: 6px; flex-shrink: 0; border-right: 1.3px solid var(--faint); border-bottom: 1.3px solid var(--faint); transform: rotate(45deg); transition: transform .25s ease; }
+    .icard.open .chev { transform: rotate(225deg); }
+    .inote { font-size: 11px; line-height: 1.45; color: var(--text3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .inote.q { font-style: italic; }
+    .icard.open .inote { display: block; }
+    .imore { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.2,.8,.2,1); }
+    .icard.open .imore { grid-template-rows: 1fr; }
+    .imore-in { overflow: hidden; min-height: 0; }
+    .imore-pad { padding: 8px 0 10px; font-size: 11px; line-height: 1.5; color: var(--text2); }
+    .imore-pad p { margin-bottom: 6px; }
+    .ilink { color: var(--w); cursor: pointer; }
+    .ifoot { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+    .ifoot .sp { flex: 1; }
+    .imeta { margin-top: 4px; font-size: 10px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ihead { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+    .ihead .by { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; overflow: hidden; }
+    .ihead .by.tap { cursor: pointer; }
+    .ihead .mini { width: 30px; height: 30px; font-size: 13px; }
+    .mini.sw { background: var(--w); border-color: var(--w); }
+    .bytxt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .bytxt b { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bytxt em { font-style: normal; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icard .ibtn { width: 36px; height: 36px; border: none; background: none; color: var(--text); }
+    .icard .ibtn svg { width: 20px; height: 20px; }
+    .icap { padding: 10px 12px 12px; }
+    .icap .ihead { padding: 0; margin-bottom: 7px; }
+    .ifoot .iprice { font-size: 17px; }
+    .iph-price { position: absolute; z-index: 2; right: 12px; bottom: 10px; color: #fff; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 700; text-shadow: 0 1px 5px rgba(0,0,0,.75); }
+    .xsave { font: inherit; font-size: 11px; color: var(--text); background: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+    .icap .xmeta { display: flex; align-items: center; gap: 8px; }
+    .icap .xmeta .sp { flex: 1; }
+    .icap .xsave { flex-shrink: 0; }
+    .icap .xdone { margin: 8px 0 0; }
+    .icap .xpick { margin: 10px 0 0; }
+    /* Home idea deck */
+    #view-home > .scroll { padding: 3px 2px 9px; }
+    .deck-intro { margin: 2px 1px 8px; }
+    .deck-kicker { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .deck-kicker b { color: var(--amber); letter-spacing: .04em; font-size: 9px; }
+    .deck-title { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; line-height: 1.15; margin-top: 4px; }
+    .deck-sub { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .deck-worlds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; overflow: visible; padding: 2px 0 6px; }
+    .deck-worlds::-webkit-scrollbar { display: none; }
+    .deck-world { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 28px; padding: 5px 1px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 8px; cursor: pointer; white-space: nowrap; }
+    .deck-world i { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--wc); }
+    .deck-world.active { color: var(--text); background: color-mix(in srgb, var(--wc) 10%, var(--panel)); border-color: color-mix(in srgb, var(--wc) 35%, transparent); }
+    .deck-target-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 1px 1px 7px; }
+    .deck-target { display: inline-flex; align-items: center; gap: 7px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+    .deck-target img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid var(--wc); }
+    .deck-target span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+    .deck-target em { color: var(--muted); font-size: 9px; font-style: normal; }
+    .deck-mode { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); flex-shrink: 0; }
+    .deck-mode button { border: 0; border-radius: 999px; padding: 5px 8px; background: transparent; color: var(--muted); font: inherit; font-size: 9px; cursor: pointer; }
+    .deck-mode button.active { background: var(--raised); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .deck-shared-note { margin: 0 1px 7px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--amber) 25%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--amber) 6%, var(--panel)); color: var(--text2); font-size: 9px; line-height: 1.4; }
+    .deck-shared-note b { color: var(--text); font-weight: 600; }
+    .deck-count { display: flex; justify-content: space-between; align-items: center; margin: 5px 2px 7px; color: var(--muted); font-size: 9px; }
+    .deck-count b { color: var(--text); font-weight: 600; }
+    .deck-track { width: 68px; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .deck-track i { display: block; height: 100%; border-radius: inherit; background: var(--amber); transition: width .2s; }
+    .deck-stack { position: relative; padding: 0 2px 5px; }
+    .deck-stack::before, .deck-stack::after { content: ""; position: absolute; z-index: 0; top: 3px; bottom: 0; left: 8px; right: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); transform: translateY(3px) scale(.985); }
+    .deck-stack::after { left: 5px; right: 5px; top: 1px; transform: translateY(2px) scale(.992); background: var(--panel); }
+    .deck-card { position: relative; z-index: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 7px 20px rgba(15,15,20,.10); touch-action: pan-y; user-select: none; transition: transform .18s, opacity .18s; }
+
+    /* ---- Interactive Deck Swipe Physics & Stamps ---- */
+    .deck-card {
+      cursor: grab;
+      will-change: transform, opacity;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .deck-card.is-dragging {
+      cursor: grabbing;
+      transition: none !important;
+    }
+    .deck-card.fly-right {
+      transform: translate3d(130%, 28px, 0) rotate(18deg) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .deck-card.fly-left {
+      transform: translate3d(-130%, 28px, 0) rotate(-18deg) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .deck-stamp {
+      position: absolute;
+      top: 18px;
+      z-index: 4;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      transform: rotate(-10deg);
+    }
+    .deck-stamp.save {
+      left: 14px;
+      color: #16a34a;
+      border: 2.5px solid #16a34a;
+      background: rgba(255, 255, 255, 0.85);
+      transform: rotate(-12deg);
+    }
+    .deck-stamp.skip {
+      right: 14px;
+      color: #dc2626;
+      border: 2.5px solid #dc2626;
+      background: rgba(255, 255, 255, 0.85);
+      transform: rotate(12deg);
+    }
+
+    .deck-card.drag-right { transform: translateX(24px) rotate(3deg); }
+    .deck-card.drag-left { transform: translateX(-24px) rotate(-3deg); }
+    .deck-photo { position: relative; height: min(52vh, 430px); overflow: hidden; background: var(--panel2); }
+    .deck-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .deck-photo::after { content: ""; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.62)); pointer-events: none; }
+    .deck-photo-label { position: absolute; z-index: 1; left: 10px; bottom: 9px; color: #fff; font-size: 9px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+    .deck-photo-price { position: absolute; z-index: 1; right: 10px; bottom: 8px; color: #fff; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 700; text-shadow: 0 1px 5px rgba(0,0,0,.8); }
+    .deck-card-body { padding: 11px 12px 13px; }
+    .deck-byline { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 6px; padding: 3px 9px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel2); color: var(--text2); font: inherit; font-size: 10px; cursor: pointer; }
+    .deck-byline img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+    .deck-card-title { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.2; }
+    .deck-card-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 5px; color: var(--text3); font-size: 11px; line-height: 1.4; }
+    .deck-card-detail { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); color: var(--text2); font-size: 10px; line-height: 1.45; }
+    .deck-card-detail[hidden] { display: none; }
+    .deck-card-links { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .deck-card-links button, .deck-card-links a { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--panel2); color: var(--text2); font: inherit; font-size: 10px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .deck-detail-toggle { width: 100%; min-height: 36px; display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text2); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+    .deck-detail-toggle span:last-child { color: var(--amber); font-size: 14px; }
+    .deck-actions { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 9px 0 7px; }
+    .deck-action { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 10px; cursor: pointer; }
+    .deck-action.skip { border: 1px solid var(--line-strong); background: var(--panel); color: var(--text2); }
+    .deck-action.like { border: 1px solid var(--amber); background: var(--amber); color: #fff; font-weight: 600; }
+    html.light .deck-action.like { color: #241500; }
+    .deck-hint { margin: 0 0 5px; text-align: center; color: var(--faint); font-size: 9px; }
+    .deck-empty { padding: 25px 12px; text-align: center; }
+    .deck-empty h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 21px; margin-bottom: 6px; }
+    .deck-empty p { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+    .deck-empty button { border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 13px; background: var(--panel); color: var(--text); font: inherit; font-size: 10px; cursor: pointer; }
+    .deck-match { overflow: hidden; border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line)); border-radius: 12px; background: var(--panel); text-align: center; }
+    .deck-match img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .deck-match-body { padding: 11px 12px 13px; }
+    .deck-match-kicker { color: var(--amber); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .deck-match h2 { margin: 4px 0; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; }
+    .deck-match p { color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .deck-match-actions { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
+    .deck-match-actions button { border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 10px; background: var(--panel2); color: var(--text); font: inherit; font-size: 9px; cursor: pointer; }
+    .deck-match-actions button.primary { border-color: var(--amber); background: var(--amber); color: #fff; }
+    html.light .deck-match-actions button.primary { color: #241500; }
+    .world-people { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .world-person { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+    .world-person img { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+    .world-person span { flex: 1; min-width: 0; }
+    .world-person b { display: block; font-size: 12px; }
+    .world-person small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .world-person em { color: var(--amber); font-size: 9px; font-style: normal; }
+    .world-add { display: flex; gap: 6px; margin-top: 10px; }
+    .world-add input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 11px; }
+    .world-add button, .world-add-open { border: 1px solid var(--line-strong); border-radius: 7px; padding: 0 10px; background: var(--panel2); color: var(--text); font: inherit; font-size: 10px; cursor: pointer; }
+    .world-add-open { width: 100%; min-height: 34px; margin-top: 9px; }
+    .plan-contact { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 9px; padding: 5px 8px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); font: inherit; font-size: 10px; cursor: pointer; }
+    .plan-contact img { width: 23px; height: 23px; border-radius: 50%; object-fit: cover; }
+      /* ---- white theme. Delete class="light" from the <html> tag to go back to dark ---- */
+    html.light {
+      --ink: #e9eaee; --bg: #ffffff; --panel: #f6f6f8; --panel2: #eeeff2; --raised: #eeeff2;
+      --hair: #ececf0; --line: #dcdce3; --line-strong: #c5c5ce; --line-hi: #a9a9b4;
+      --text: #121216; --text2: #34343c; --text3: #55555f; --muted: #6b6b76; --faint: #8b8b96;
+      --amber: #d98200; --accent: #d98200;
+    }
+    html.light body { background: radial-gradient(circle at top, #ffffff, #e4e5ea 60%); }
+    html.light .h-line { background: #1b1b22; }
+    html.light .sheet-bg { background: rgba(20, 20, 30, .38); }
+
+    /* ---- Version GITHUNN: Full-screen mobile / PWA override ---- */
+    @media (max-width: 520px) {
+      html, body {
+        height: 100%;
+        min-height: 100dvh;
+        background: var(--bg) !important;
+        display: block;
+        overflow: hidden;
+      }
+      .phone {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        background: var(--bg);
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+      }
+      .screen {
+        height: 100%;
+        flex: 1;
+        border-radius: 0;
+      }
+      .statusbar {
+        display: none;
+      }
+      .topbar {
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+      .bottom {
+        height: calc(58px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .sheet {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      }
+
+      /* ---- GITHUNN v2: Larger mobile typography, controls & Bumble-inspired deck ---- */
+      .topbar {
+        padding: max(12px, env(safe-area-inset-top)) 16px 8px;
+      }
+      .logo {
+        font-size: 26px;
+        letter-spacing: -0.6px;
+      }
+      .content {
+        padding: 0 12px 8px;
+      }
+      .bottom {
+        height: calc(68px + env(safe-area-inset-bottom));
+        padding: 0 6px env(safe-area-inset-bottom);
+      }
+      .bottom-icon {
+        width: 24px;
+        height: 24px;
+      }
+      .bottom-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+      .bottom-label {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .deck-worlds {
+        gap: 5px;
+        padding: 4px 0 10px;
+      }
+      .deck-world {
+        min-height: 36px;
+        padding: 6px 6px;
+        font-size: 12px;
+        gap: 5px;
+      }
+      .deck-world i {
+        width: 8px;
+        height: 8px;
+      }
+      .deck-target-row {
+        margin: 2px 0 10px;
+        gap: 8px;
+      }
+      .deck-target img {
+        width: 34px;
+        height: 34px;
+      }
+      .deck-target span {
+        font-size: 14px;
+      }
+      .deck-target em {
+        font-size: 12px;
+      }
+      .deck-mode button {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      .deck-count {
+        font-size: 12px;
+        margin: 4px 2px 10px;
+      }
+      .deck-card {
+        border-radius: 20px;
+      }
+      .deck-photo {
+        height: min(56vh, 490px);
+      }
+      .deck-photo::after {
+        inset: 38% 0 0;
+        background: linear-gradient(transparent, rgba(0,0,0,.78));
+      }
+      .deck-photo-label {
+        left: 14px;
+        bottom: 14px;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(0,0,0,.45);
+        backdrop-filter: blur(6px);
+      }
+      .deck-photo-price {
+        right: 14px;
+        bottom: 13px;
+        font-size: 20px;
+      }
+      .deck-card-body {
+        padding: 14px 15px 16px;
+      }
+      .deck-byline {
+        font-size: 12.5px;
+        padding: 5px 11px 5px 6px;
+        margin-bottom: 8px;
+      }
+      .deck-byline img {
+        width: 24px;
+        height: 24px;
+      }
+      .deck-card-title {
+        font-size: 22px;
+        line-height: 1.18;
+      }
+      .deck-card-note {
+        font-size: 14px;
+        line-height: 1.45;
+        -webkit-line-clamp: 3;
+      }
+      .deck-detail-toggle {
+        min-height: 44px;
+        font-size: 13px;
+        padding: 0 14px;
+        border-radius: 12px;
+        margin-top: 10px;
+      }
+      .deck-card-detail {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .deck-actions {
+        gap: 14px;
+        margin: 12px 0 6px;
+      }
+      .deck-action {
+        min-height: 46px;
+        padding: 0 20px;
+        font-size: 14px;
+        border-radius: 999px;
+      }
+      .deck-empty h2 {
+        font-size: 24px;
+      }
+      .deck-empty p {
+        font-size: 14px;
+      }
+      .deck-empty button {
+        font-size: 13px;
+        padding: 10px 18px;
+      }
+      .person-title {
+        font-size: 20px;
+      }
+      .plan-input, .searchbox input {
+        font-size: 14px;
+      }
+      .ititle {
+        font-size: 18px;
+      }
+      .inote {
+        font-size: 13.5px;
+      }
+      .me-name {
+        font-size: 18px;
+      }
+      .me-sub {
+        font-size: 12px;
+      }
+      .ptabs button {
+        font-size: 14px;
+      }
+      .tile span {
+        font-size: 12px;
+      }
+      .entry p {
+        font-size: 13.5px;
+      }
+      .hammer-toggle {
+        width: 20px;
+        height: 14px;
+        right: -10px;
+        border-radius: 3px;
+      }
+    }
+
+    /* Refined type, message scale, plans rows and Explore filter sheet */
+    .deck-stamp { top:50%; left:50%; right:auto; width:72px; height:72px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; font-size:36px; line-height:1; letter-spacing:0; text-transform:none; opacity:0; transform:translate(-50%,-50%) scale(.55); transition:opacity .12s ease,transform .12s ease; }
+    .deck-stamp.save,.deck-stamp.skip { color:#55585c; background:rgba(232,233,235,.94); border:1px solid rgba(75,77,80,.12); }
+    .deck-byline { cursor:default; } .deck-byline img { width:23px; height:23px; border-radius:50%; object-fit:cover; }
+    .explore-filter-row { display:flex; align-items:center; gap:7px; padding:2px 0 3px; margin-top:-2px; color:var(--muted); font-size:11px; }
+    .explore-filter-button { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-strong); border-radius:999px; padding:5px 9px; background:var(--panel); color:var(--text); font:inherit; font-size:11px; cursor:pointer; }
+    .explore-filter-button span { font-size:12px; } .explore-filter-options { display:grid; gap:4px; padding-top:6px; }
+    .explore-filter-options button { display:flex; justify-content:space-between; align-items:center; padding:13px 10px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); font:inherit; font-size:15px; text-align:left; cursor:pointer; }
+    .explore-filter-options button.selected { font-weight:650; }
+    .bubble { font-size:15px; line-height:1.5; padding:13px 15px; border-radius:16px; } .person-title.with-avatar { font-size:21px; } .person-avatar { width:48px; height:48px; }
+    .composer { padding:13px 14px 14px; border-radius:17px; } .composer-main { padding:8px 10px; } .msg-input { min-height:42px; font-size:15px; } .icon-btn,.send-btn { width:40px; height:40px; }
+    .plan { gap:12px; padding:13px 0; } .plan-thumb { width:48px; height:60px; border-radius:8px; } .pt { font-size:15px; line-height:1.4; } .mk { width:32px; height:32px; } .mk svg { width:22px; height:22px; }
+    .deck-kicker,.deck-kicker b,.deck-match-kicker { font-size:11px; letter-spacing:0; text-transform:none; } .deck-sub { font-size:12px; }
+    .person-title,.deck-card-title,.deck-empty h2,.deck-match h2,.ititle,.vname,.vpt,.pt,.iprice,.iph-price,.deck-title { font-family:Georgia,'Times New Roman',serif; font-style:normal; } .mini,.vav { font-family:var(--font); font-style:normal; } .mini.velo,.inote.q { font-style:normal; }
+    .date-control { display:inline-flex; align-items:center; gap:5px; width:max-content; max-width:138px; min-height:32px; padding:0 7px; flex-shrink:0; overflow:hidden; border:1px solid var(--line-strong); border-radius:9px; background:var(--panel); color:var(--muted); font:inherit; font-size:10px; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.04); cursor:pointer; }
+    .date-control.has-date { color:var(--text); }
+    .date-control svg { width:14px; height:14px; flex-shrink:0; color:var(--text3); }
+    .date-control span { overflow:hidden; text-overflow:ellipsis; }
+    .date-control:focus-visible { outline:none; border-color:var(--text3); box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 8%,transparent); }
+    .profile-moments .tile { padding:0; border:0; border-radius:0; background:transparent; }
+    .profile-moments { gap:2px; }
+    .profile-moments .tile::after,.profile-moments .tile-dot,.profile-moments .tile span { display:none; }
+    .profile-moments .tile img { border-radius:0; }
+    .plan-calendar { padding:2px 1px 12px; }
+    .plan-calendar-head { display:flex; align-items:center; justify-content:space-between; margin:3px 40px 18px 0; }
+    .plan-calendar-head b { color:var(--text); font-size:16px; font-weight:650; }
+    .plan-calendar-nav { display:flex; gap:7px; }
+    .plan-calendar-nav button { width:32px; height:32px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--panel2); color:var(--text); font:inherit; font-size:17px; cursor:pointer; }
+    .plan-calendar-nav button:disabled { opacity:.35; cursor:default; }
+    .plan-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+    .plan-calendar-weekday { display:grid; place-items:center; min-height:26px; color:var(--muted); font-size:10px; }
+    .plan-calendar-day { aspect-ratio:1; min-width:0; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--text); font:inherit; font-size:12px; cursor:pointer; }
+    .plan-calendar-day:not(:disabled):hover { background:var(--hair); }
+    .plan-calendar-day.today { box-shadow:inset 0 0 0 1px var(--line-strong); }
+    .plan-calendar-day.selected { background:var(--text); color:var(--panel); }
+    .plan-calendar-day:disabled { color:var(--faint); opacity:.45; cursor:default; }
+    .plan-calendar-clear { margin-top:14px; padding:7px 0; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; cursor:pointer; }
+    .plan-content.planning { display:flex; flex:1; min-width:0; flex-direction:column; align-items:stretch; gap:6px; }
+    .plan-content.planning .pt { width:100%; }
+    .plan-content.planning .date-control { align-self:flex-end; }
+    .bubble { font-size:12px; line-height:1.45; padding:10px 12px; border-radius:13px; }
+    .person-title.with-avatar { font-size:16px; gap:9px; }
+    .person-avatar { width:40px; height:40px; }
+    .person-title.with-avatar small { font-size:10px; }
+    .composer { padding:10px 12px 12px; border-radius:14px; }
+    .composer-main { padding:0; }
+    .msg-input { height:30px; min-height:30px; font-size:12px; padding:0 11px; }
+    .icon-btn,.send-btn { width:30px; height:30px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span style="letter-spacing:1px;color:#8e8e98">•••</span></div>
+
+      <div class="topbar">
+        <div class="logo">velo</div>
+      </div>
+
+      <div class="main">
+        <aside class="sidebar is-collapsed" id="sidebar">
+          <div class="hammer-wrap">
+            <div class="hammer" id="hammer">
+              <div class="h-line h-mid-h"></div>
+              <div class="h-line h-mid-v"></div>
+              <div class="h-line h-left-v"></div>
+              <div class="h-line h-right-v"></div>
+              <div class="h-line h-bottom-h"></div>
+
+              <button class="h-node h-top active" data-key="partner" aria-label="Partner"></button>
+              <button class="h-node h-mid-left" data-key="mum" aria-label="Mum"></button>
+              <button class="h-node h-mid-right" data-key="bestie" aria-label="Best friend"></button>
+              <button class="h-node h-bottom-left" data-key="family" aria-label="Family"></button>
+              <button class="h-node h-bottom-right" data-key="extended" aria-label="Extended"></button>
+
+              <div class="h-center-dot"></div>
+            </div>
+          </div>
+          <button class="hammer-toggle" id="hammerToggle" aria-label="toggle hammer"></button>
+        </aside>
+
+        <section class="content">
+          <div class="view active" id="view-home">
+            <div class="scroll" id="homeFeed"></div>
+          </div>
+
+          <div class="view" id="view-person" style="--world: #f6aa38;">
+            <div class="person-head">
+              <div class="person-title with-avatar" id="personTitle"></div>
+              <div class="person-tabs">
+                <button class="person-tab" data-tab="messages">Messages</button>
+                <button class="person-tab active" data-tab="plans">Plans</button>
+              </div>
+            </div>
+            <div class="scroll" id="personPanel"></div>
+            <div class="composer" id="composer" hidden="">
+              <div class="composer-main">
+                <button class="express-btn" id="expressBtn" type="button">Express +</button>
+                <div class="input-row">
+                  <button class="icon-btn" type="button" aria-label="voice note"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="6" height="10" rx="3"></rect><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"></path></svg></button>
+                  <input class="msg-input" id="composerInput" type="text" autocomplete="off" placeholder="Type a message...">
+                  <button class="send-btn" id="sendBtn" type="button" aria-label="send"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M3 10L17 3l-4 14-3.5-5.5L3 10z"></path></svg></button>
+                </div>
+              </div>
+              <div class="express-menu" id="expressMenu" hidden=""><button type="button" class="prompt">I've been thinking about you</button><button type="button" class="prompt">I miss you</button><button type="button" class="prompt">Can we talk tonight?</button><button type="button" class="prompt">I'm proud of you</button></div>
+            </div>
+          </div>
+
+          <div class="view" id="view-explore">
+            <div class="person-title" style="margin-bottom:0">Explore</div>
+            <div class="searchbox">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"></circle><path d="M13.5 13.5L17 17"></path></svg>
+              <input id="exploreSearch" type="text" autocomplete="off" placeholder="Search plans, places, moods">
+            </div>
+            <div class="explore-filter-row"><button type="button" class="explore-filter-button" data-open-explore-filter><span aria-hidden="true">☷</span> Filter</button><span id="exploreFilterLabel">Everyone</span></div>
+            <div class="scroll" id="exploreFeed"></div>
+          </div>
+
+          <div class="view" id="view-plans">
+            <div class="scroll" id="plansPanel"></div>
+          </div>
+
+          <div class="view" id="view-profile">
+            <div class="scroll" id="profilePanel"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom" id="bottomNav">
+        <div class="bottom-item active" data-view="home">
+          <div class="bottom-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+          </div>
+          <div class="bottom-label">home</div>
+        </div>
+
+        <div class="bottom-item" data-view="explore">
+          <div class="bottom-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.25"></circle><path d="M12.8 7.2l-1.6 4-4 1.6 1.6-4 4-1.6z"></path></svg>
+          </div>
+          <div class="bottom-label">explore</div>
+        </div>
+
+        <div class="bottom-item" data-view="plans">
+          <div class="bottom-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2"></rect><path d="M3 8.5h14M7 2.75v3M13 2.75v3"></path></svg>
+          </div>
+          <div class="bottom-label">plans</div>
+        </div>
+
+        <div class="bottom-item" data-view="profile">
+          <div class="bottom-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.75"></circle><path d="M3.5 17c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path></svg>
+          </div>
+          <div class="bottom-label">profile</div>
+        </div>
+      </div>
+    </div>
+  </div><script>
+    const photos = {
+      bouquet: 'photo-1490750967868-88aa4486c946', flowers: 'photo-1518895949257-7621c3c786d7', roses: 'photo-1525310072745-f49212b5ac6d',
+      apology: 'photo-1494972308805-463bc619d34e', jollof: 'photo-1547592180-85f173990554', waakye: 'photo-1512621776951-a57141f2eefd',
+      soup: 'photo-1512621776951-a57141f2eefd', cafe: 'photo-1528605248644-14dd04022da1', games: 'photo-1610890716171-6b1bb98ffd09',
+      hamper: 'photo-1512909006721-3d6018887383', basket: 'photo-1549465220-1a8b9238cd48', sunset: 'photo-1772339164384-e4eba87f08c0',
+      beach: 'photo-1650982038101-27503046984c', family: 'photo-1511895426328-dc8714191300', home: 'photo-1556911220-e15b29be8c8f',
+      bookstore: 'photo-1630438325568-69fc918b27cc', coffee: 'photo-1495474472287-4d71bcdd2085', call: 'photo-1544005313-94ddf0286df2',
+      picnic: 'photo-1663857647856-696fdfb2989c', portraitAma: 'photo-1534528741775-53994a69daeb', portraitMum: 'photo-1544005313-94ddf0286df2',
+      portraitKofi: 'photo-1500648767791-00dcc994a43e', portraitFamily: 'photo-1511895426328-dc8714191300', portraitEsi: 'photo-1524504388940-b1c1722653e1',
+      portraitFred: 'photo-1506794778202-cad84cf45f1d', portraitVendor: 'photo-1531123897727-8f129e1688ce'
+    };
+    const imageUrl = (key, width = 900, height = 1125) => `https://images.unsplash.com/${photos[key]}?auto=format&fit=crop&w=${width}&h=${height}&q=85&ixlib=rb-4.1.0`;
+    const imageMarkup = (key, alt, width = 900, height = 1125, className = '') => `<img${className ? ` class="${className}"` : ''} src="${imageUrl(key, width, height)}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none'">`;
+
+    const people = {
+      partner: {
+        name: "Ama",
+        role: "Partner",
+        avatar: "A",
+        photo: 'portraitAma',
+        color: "#f6aa38",
+        moodTitle: "Ama is feeling soft",
+        moodSub: "Just wants calm energy",
+        note: "Last meaningful conversation: yesterday evening.",
+        joined: true,
+        plans: [
+          { t: "Dreaming", d: "Bookstore date and coffee walk" },
+          { t: "Planning", d: "Rooftop dinner this Saturday" },
+          { t: "Done", d: "Morning walk + breakfast photo memory" }
+        ],
+        chat: [
+          { who: "them", text: "Long day. I just want soft energy tonight.", time: "8:41 pm" },
+          { who: "you", text: "I hear you. Want a quick call later?", time: "8:43 pm" },
+          { who: "them", text: "Yes. That would really help.", time: "8:44 pm" }
+        ]
+      },
+      mum: {
+        name: "Mum",
+        role: "Nuclear Family",
+        avatar: "M",
+        photo: 'portraitMum',
+        color: "#d93545",
+        moodTitle: "Mum could use a quick call",
+        moodSub: "You haven’t checked in for a while",
+        note: "Last call: 11 days ago.",
+        joined: false,
+        plans: [
+          { t: "Dreaming", d: "Lunch at her favorite place" },
+          { t: "Planning", d: "Sunday morning check-in" },
+          { t: "Done", d: "Voice note with appreciation" }
+        ],
+        chat: []
+      },
+      bestie: {
+        name: "Kofi",
+        role: "Bestfriend",
+        avatar: "K",
+        photo: 'portraitKofi',
+        color: "#73bdf0",
+        moodTitle: "Kofi is around this evening",
+        moodSub: "Good window to link up",
+        note: "Last hangout: 2 weeks ago.",
+        joined: false,
+        plans: [
+          { t: "Dreaming", d: "Watch match together" },
+          { t: "Planning", d: "Friday link-up" },
+          { t: "Done", d: "Shared old photos" }
+        ],
+        chat: []
+      },
+      family: {
+        name: "Family",
+        role: "Extended Family",
+        avatar: "F",
+        photo: 'portraitFamily',
+        color: "#62d955",
+        moodTitle: "Family updates are active",
+        moodSub: "There’s an event this weekend",
+        note: "Last family check-in: this month.",
+        joined: false,
+        plans: [
+          { t: "Dreaming", d: "Monthly family dinner" },
+          { t: "Planning", d: "Sunday group call" },
+          { t: "Done", d: "Birthday wishes sent" }
+        ],
+        chat: []
+      },
+      extended: {
+        name: "Esi",
+        role: "Crush / Extended",
+        avatar: "E",
+        photo: 'portraitEsi',
+        color: "#7258c9",
+        moodTitle: "Esi shared a new place idea",
+        moodSub: "Keep your pace intentional",
+        note: "Last thoughtful check-in: 3 days ago.",
+        joined: false,
+        plans: [
+          { t: "Dreaming", d: "Sunset walk + smoothie" },
+          { t: "Planning", d: "Weekend invite" },
+          { t: "Done", d: "Shared playlist" }
+        ],
+        chat: []
+      }
+    };
+
+    let planId = 1;
+    let planHint = true;
+    const planText = { partner: 'Rooftop dinner', mum: 'Morning check-in', bestie: 'Link-up', family: 'Group call', extended: 'Weekend invite' };
+    function localDateValue(date) {
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    }
+    function planDateOffset(days) {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      date.setDate(date.getDate() + days);
+      return localDateValue(date);
+    }
+    const planWhen = { partner: planDateOffset(5), mum: planDateOffset(6), bestie: planDateOffset(4), family: planDateOffset(7), extended: planDateOffset(8) };
+    Object.entries(people).forEach(([k, p]) => {
+      p.items = p.plans.map(x => {
+        const st = x.t.toLowerCase();
+        return { id: planId++, stage: st, text: st === 'planning' ? planText[k] : x.d, when: st === 'planning' ? planWhen[k] : '' };
+      });
+    });
+    const expressPrompts = ["I've been thinking about you", "I miss you", "Can we talk tonight?", "I'm proud of you"];
+
+    const exploreItems = [
+      { id: 'x1', k: 'partner', photo: 'sunset', title: 'Rooftop dinner at golden hour', area: 'London South Bank', cost: '£32', time: '2 hrs', tags: 'soft calm quiet low energy romantic', note: 'Asked for the corner table. Soft music, no crowd, and she stayed an hour longer than planned.' },
+      { id: 'x2', k: 'mum', photo: 'call', title: 'The Sunday call that lands', area: 'Anywhere', cost: 'Free', time: '15 min', tags: 'warm easy low energy', note: 'Called before church and asked about her garden instead of her health. She talked for forty minutes.' },
+      { id: 'x3', k: 'bestie', photo: 'games', title: 'Game cafe, phones in the bag', area: 'Hockley, Nottingham', cost: '£18', time: '2 hrs', tags: 'playful loud fun', note: 'Lost badly at Jenga. Have not laughed like that in a year.' },
+      { id: 'x4', k: 'partner', photo: 'bookstore', title: 'Bookstore, then a coffee walk', area: 'Nottingham', cost: '£22', time: '3 hrs', tags: 'thoughtful soft calm', note: 'We each bought the other a book without saying what. Swapped them over coffee.' },
+      { id: 'x5', k: 'family', photo: 'family', title: 'One old photo in the family group', area: 'Anywhere', cost: 'Free', time: '10 min', tags: 'warm easy nostalgic', note: 'Posted one from 2009. Eleven people replied by evening.' },
+      { id: 'x6', k: 'extended', photo: 'beach', title: 'Sunset by the sea, nothing planned', area: 'Whitby', cost: '£12', time: '1 hr', tags: 'low pressure calm easy', note: 'Fish and chips after. She was the one who suggested the next time.' },
+      { id: 'x7', k: 'bestie', photo: 'portraitKofi', title: 'A voice note instead of a text', area: 'Anywhere', cost: 'Free', time: '5 min', tags: 'warm easy low energy', note: 'Told him I was proud of him. He replied at 2am.' },
+      { id: 'x8', k: 'partner', photo: 'jollof', title: 'Rainy day jollof at home', area: 'Home', cost: '£24', time: '2 hrs', tags: 'cozy soft indoor', note: 'Cooked it badly together and ordered backup. Best night of the month.' }
+    ];
+    let exploreQuery = '', exploreKind = null, exploreOpen = null;
+    const exploreSaved = {};
+    const WA_NUMBER = '233200000000';
+    const ICON_BOOKMARK = '<svg viewBox="0 0 20 20"><path d="M5.5 3h9a1 1 0 0 1 1 1v13l-5.5-3.6L4.5 17V4a1 1 0 0 1 1-1z"/></svg>';
+    const ICON_CART = '<svg viewBox="0 0 20 20"><path d="M2.5 3.5h2.2l1.6 8.2a1 1 0 0 0 1 .8h6.6a1 1 0 0 0 1-.8l1.1-5.7H5.3"/><circle cx="8" cy="16" r="1.2"/><circle cx="14" cy="16" r="1.2"/></svg>';
+    const ICON_GEAR = '<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.7"/><path d="M10 2.5v2M10 15.5v2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M2.5 10h2M15.5 10h2M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>';
+
+    const homeItems = [
+      { id: 'h1', type: 'vendor', photo: 'bouquet', by: "Fern & Stem", area: 'Hockley, Nottingham', cat: 'flowers', k: 'partner', title: 'Tulips, hand tied', price: '£35', priceNum: 35, tags: ['romantic', 'date', 'partner'], note: 'Wrapped in brown paper and delivered in Nottingham by 5pm.' },
+      { id: 'h2', type: 'velo', photo: 'beach', area: 'Whitby', cat: 'outings', k: 'extended', title: 'Sunset by the sea', price: '£12', priceNum: 12, tags: ['date', 'low pressure', 'evening'], note: 'Head out before sunset, pick up fish and chips, and nobody has to plan anything.' },
+      { id: 'h3', type: 'vendor', photo: 'jollof', by: 'Naa’s Table', area: 'Nottingham', cat: 'food', k: 'partner', title: 'Jollof dinner for two, at your door', price: '£32', priceNum: 32, tags: ['cozy', 'date', 'at home'], note: 'Cooked that afternoon. Add a candle and call it a restaurant.' },
+      { id: 'h4', type: 'velo', photo: 'call', area: 'Anywhere', cat: 'home', k: 'mum', title: 'Call Mum before church', price: 'Free', priceNum: 0, tags: ['warm', 'easy', 'mum'], note: 'Ask about her garden, not her health. Fifteen minutes is enough.' },
+      { id: 'h5', type: 'vendor', photo: 'games', by: 'Lace Market Games', area: 'Hockley, Nottingham', cat: 'outings', k: 'bestie', title: 'Two hours, two controllers', price: '£18', priceNum: 18, tags: ['friends', 'playful', 'evening'], note: 'Phones in the bag. Loser buys the drinks.' },
+      { id: 'h6', type: 'vendor', photo: 'hamper', by: "Kindred Hampers", area: 'Nottingham', cat: 'gifts', k: 'mum', title: 'Small gift hamper', price: '£42', priceNum: 42, tags: ['birthday', 'thank you', 'mum'], note: 'Tea, shea butter and something sweet, in a basket she can keep.' },
+      { id: 'h7', type: 'velo', photo: 'family', area: 'Anywhere', cat: 'home', k: 'family', title: 'Photo night at home', price: 'Free', priceNum: 0, tags: ['nostalgic', 'family', 'easy'], note: 'Pull out old photos and tell the story behind each one.' },
+      { id: 'h8', type: 'velo', photo: 'picnic', area: 'Peak District', cat: 'outings', k: 'partner', title: 'A Peak District day, no schedule', price: '£28', priceNum: 28, tags: ['weekend', 'walk', 'date'], note: 'Leave early, walk the trails, stop for lunch and stay for the views.' }
+    ];
+    const vendors = {
+      adwoa: { name: "Fern & Stem", photo: 'portraitVendor', short: 'Fern', type: 'Flowers', area: 'Hockley, Nottingham', cat: 'flowers', k: 'partner',
+        about: 'Hand-tied bouquets delivered across Nottingham. Same day if you order before noon.',
+        posts: [{ title: 'Tulips, hand tied', price: '£35', photo: 'bouquet' }, { title: 'Red roses, a dozen', price: '£48', photo: 'roses' }, { title: 'Birthday bouquet', price: '£28', photo: 'flowers' }, { title: 'Small apology bunch', price: '£16', photo: 'apology' }],
+        memories: [
+          { k: 'partner', photo: 'bouquet', text: 'She kept them on the table for a week and would not let me throw them out.', when: '2 weeks ago', ok: true },
+          { k: 'partner', photo: 'roses', text: 'Forgot our anniversary until the morning. Flowers were at my door by nine. Saved me.', when: 'last month', ok: true },
+          { k: 'mum', photo: 'flowers', text: 'Sent them to my mum in Nottingham for her birthday. She called me crying.', when: 'last month', ok: false },
+          { k: 'bestie', photo: 'apology', text: 'Graduation flowers for my sister. Still fresh two weeks later.', when: '2 months ago', ok: true }] },
+      naa: { name: 'Naa’s Table', photo: 'jollof', short: 'Naa', type: 'Food', area: 'Nottingham', cat: 'food', k: 'partner',
+        about: 'Home-cooked meals for two, packed warm and delivered to your door.',
+        posts: [{ title: 'Jollof dinner for two', price: '£32', photo: 'jollof' }, { title: 'Waakye Sunday box', price: '£16', photo: 'waakye' }, { title: 'Birthday soup and fufu', price: '£22', photo: 'soup' }],
+        memories: [
+          { k: 'partner', photo: 'jollof', text: 'Lit a candle and plated it properly. She asked which restaurant it was.', when: '3 weeks ago', ok: true },
+          { k: 'family', photo: 'waakye', text: 'Ordered the Sunday box for my parents. Dad asked for her number.', when: 'last month', ok: false }] },
+      game: { name: 'Lace Market Games', photo: 'cafe', short: 'the cafe', type: 'Games cafe', area: 'Hockley, Nottingham', cat: 'outings', k: 'bestie',
+        about: 'Consoles, board games and snacks. Book a table for two hours.',
+        posts: [{ title: 'Two hours, two controllers', price: '£18', photo: 'cafe' }, { title: 'Board game table for four', price: '£24', photo: 'games' }],
+        memories: [
+          { k: 'bestie', photo: 'games', text: 'Lost badly at Jenga. Have not laughed like that in a year.', when: 'last week', ok: true },
+          { k: 'partner', photo: 'cafe', text: 'Our first date was here. She beat me at everything.', when: 'last month', ok: false }] },
+      ewura: { name: "Kindred Hampers", photo: 'hamper', short: 'Kindred', type: 'Gifts', area: 'Nottingham', cat: 'gifts', k: 'mum',
+        about: 'Gift hampers made to order. Tell her who it is for and she does the rest.',
+        posts: [{ title: 'Small gift hamper', price: '£42', photo: 'hamper' }, { title: 'New baby basket', price: '£55', photo: 'basket' }],
+        memories: [
+          { k: 'mum', photo: 'basket', text: 'Birthday hamper for my mum. She still keeps the basket in her room.', when: '3 weeks ago', ok: true }] }
+    };
+    const vendorIds = { "Fern & Stem": 'adwoa', 'Naa’s Table': 'naa', 'Lace Market Games': 'game', "Kindred Hampers": 'ewura' };
+    homeItems.forEach(i => { i.vid = vendorIds[i.by]; });
+    const homeDesc = {
+      h1: 'A dozen tulips hand tied with ribbon, in colours chosen to suit the occasion. Order before noon for same-day delivery across Nottingham, and message Fern to pick a colour or add a card.',
+      h2: 'Whitby is quietest just before sunset. Take a blanket, pick up fish and chips, and keep your phones away. Nothing to book.',
+      h3: 'A full dinner for two, packed hot: jollof, grilled chicken, plantain and a small dessert. Order a day ahead, tell Naa what time you want it, and set the table yourself.',
+      h4: 'Call before the service and ask about something she cares about, like her garden or her church group. Skip the health questions. Ten to fifteen minutes is enough.',
+      h5: 'Two hours on the console of your choice, with a table, snacks and drinks on sale. Weekday evenings are quietest. Agree beforehand that phones go in the bag.',
+      h6: 'A basket with tea, shea butter and something sweet, wrapped and ready to hand over. Tell Kindred who it is for and what she likes, and she will adjust it. Ready in two days.',
+      h7: 'Pick one evening and ask everyone to bring one old photo. Take turns telling the story behind it. No screens, except to photograph the pictures so you keep them.',
+      h8: 'Whitby makes a lovely unhurried day out. Leave early, walk the coast, find lunch by the harbour and stay for sunset. The price covers transport and lunch for two.'
+    };
+    homeItems.forEach(i => { i.desc = homeDesc[i.id]; i.pic = !['h4', 'h7'].includes(i.id); });
+    homeItems.forEach(i => exploreItems.push({
+      id: `home-${i.id}`, k: i.k, photo: i.pic ? i.photo : null, title: i.title, area: i.area,
+      cost: i.price, time: '', tags: i.tags.join(' '), note: i.note, more: i.desc,
+      sourceHome: true, vendorId: i.vid, vendorName: i.by || 'Velo', category: i.cat
+    }));
+    const portraitIds = ['h1', 'h6', 'h8', 'x1', 'x4', 'x7'];
+    [...homeItems, ...exploreItems].forEach(i => { i.ratio = portraitIds.includes(i.id) ? 'pt' : 'sq'; });
+    let vendorId = null, vendorTab = 'moments';
+    let homeOpen = null;
+    const homeSaved = {};
+    const glyphs = {
+      flowers: '<circle cx="30" cy="22" r="7"/><circle cx="30" cy="38" r="7"/><circle cx="22" cy="30" r="7"/><circle cx="38" cy="30" r="7"/><circle cx="30" cy="30" r="3"/><path d="M30 45v13"/>',
+      outings: '<circle cx="30" cy="20" r="8"/><path d="M6 36c6-5 12-5 18 0s12 5 18 0 12-5 12 0M6 46c6-5 12-5 18 0s12 5 18 0 12-5 12 0"/>',
+      food: '<circle cx="30" cy="30" r="20"/><circle cx="30" cy="30" r="12"/>',
+      home: '<path d="M8 30L30 10l22 20M14 26v24h32V26"/><path d="M26 50V38h8v12"/>',
+      gifts: '<rect x="10" y="24" width="40" height="28"/><path d="M10 34h40M30 24v28M30 24c-8-12-18-4-8 0M30 24c8-12 18-4 8 0"/>'
+    };
+    const kindLabel = { partner: 'a partner', mum: 'Mum', bestie: 'a friend', family: 'family', extended: 'a crush' };
+    const chipLabel = { partner: 'partner', mum: 'mum', bestie: 'friend', family: 'family', extended: 'crush' };
+
+    const me = { name: "Fred", photo: 'portraitFred', sub: "Nottingham · keeping it, not just finding it" };
+    const hammerColors = { partner: '#f6aa38', mum: '#d93545', bestie: '#73bdf0', family: '#62d955', extended: '#7258c9' };
+    Object.keys(people).forEach(k => { people[k].color = hammerColors[k]; });
+
+    const worldLabels = { partner: 'partner', mum: 'mum', bestie: 'friends', family: 'family', extended: 'crush' };
+    const worldMembers = {};
+    const memberDirectory = new Map();
+    Object.entries(people).forEach(([world, person]) => {
+      person.id = world;
+      person.world = world;
+      worldMembers[world] = [person];
+      memberDirectory.set(person.id, person);
+    });
+
+    function addWorldMember(world, id, name, role, photo) {
+      const base = people[world];
+      const person = {
+        ...base, id, world, name, role, photo, avatar: name.slice(0, 1).toUpperCase(),
+        joined: true, chat: [], plans: [], items: [], color: hammerColors[world],
+        moodTitle: `${name} is on your mind`, moodSub: 'A small thoughtful moment goes a long way',
+        note: `Make a little time for ${name}.`
+      };
+      worldMembers[world].push(person);
+      memberDirectory.set(id, person);
+      return person;
+    }
+
+    addWorldMember('bestie', 'esi-friend', 'Esi', 'Friend', 'portraitEsi');
+    addWorldMember('bestie', 'kojo', 'Kojo', 'Friend', 'portraitFred');
+    addWorldMember('family', 'mum-family', 'Mum', 'Parent', 'portraitMum');
+    addWorldMember('family', 'dad', 'Dad', 'Parent', 'portraitKofi');
+    addWorldMember('family', 'abena', 'Abena', 'Sister', 'portraitAma');
+
+    function personById(id) { return memberDirectory.get(id) || people.partner; }
+    function peopleInWorld(world) { return worldMembers[world] || [people[world]]; }
+    function activeContact() { return personById(activeMemberId); }
+
+    // Relational pulse state: [shortLabel, isWarm, daysAgo]
+    const touch = {
+      partner: ['1d', true, 1],
+      mum: ['11d', false, 11],
+      bestie: ['14d', false, 14],
+      family: ['5d', true, 5],
+      extended: ['3d', true, 3]
+    };
+
+    const keptLog = [
+      { d: 'Sat 10', k: 'partner', t: 'Morning walk and breakfast with Ama.' },
+      { d: 'Fri 9', k: 'family', t: 'Dropped an old photo in the family group.' },
+      { d: 'Thu 8', k: 'extended', t: 'Texted Esi. Kept it light.' },
+      { d: 'Wed 7', k: 'partner', t: 'Called Ama before 7. Fourteen minutes.' },
+      { d: 'Tue 6', k: 'mum', t: 'Said I would call Mum. Did not.', miss: true }
+    ];
+
+    const moments = [
+      { id: 'm1', t: 'Walk + breakfast', photo: 'picnic', k: 'partner', when: 'Sat 10 · Nottingham', note: 'Early morning walk before the sun got heavy, followed by coffee and fruit.' },
+      { id: 'm2', t: 'Sunday call', photo: 'call', k: 'mum', when: 'Last month · Phone', note: 'Asked about her garden and church choir. Forty minutes went by like five.' },
+      { id: 'm3', t: 'Game cafe, Nottingham', photo: 'games', k: 'bestie', when: '2 weeks ago · Nottingham', note: 'Phones in the bag. Lost three straight rounds of Jenga.' },
+      { id: 'm4', t: 'Old family photo', photo: 'family', k: 'family', when: 'Fri 9 · Group', note: 'Shared the 2009 reunion picture. Eleven replies before evening.' },
+      { id: 'm5', t: 'Sunset spot', photo: 'beach', k: 'extended', when: '3 days ago · Whitby', note: 'Nothing planned, just golden hour by the water and fish and chips after.' },
+      { id: 'm6', t: 'Rooftop corner', photo: 'sunset', k: 'partner', when: '2 weeks ago · Nottingham', note: 'Quiet corner table, soft music, stayed an hour past closing.' }
+    ];
+
+    const userPrefs = {
+      quietDays: '10d',
+      imessageBridge: true,
+      weeklyDigest: true
+    };
+
+    const hammerNodes = [...document.querySelectorAll('.h-node')];
+    const personTabs = [...document.querySelectorAll('.person-tab')];
+    const bottomItems = [...document.querySelectorAll('.bottom-item')];
+    const views = {
+      home: document.getElementById('view-home'),
+      person: document.getElementById('view-person'),
+      explore: document.getElementById('view-explore'),
+      plans: document.getElementById('view-plans'),
+      profile: document.getElementById('view-profile')
+    };
+
+    const personTitle = document.getElementById('personTitle');
+    const personPanel = document.getElementById('personPanel');
+    const viewPerson = views.person;
+    const composer = document.getElementById('composer');
+    const composerInput = document.getElementById('composerInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const expressBtn = document.getElementById('expressBtn');
+    const expressMenu = document.getElementById('expressMenu');
+
+    const homeFeed = document.getElementById('homeFeed');
+    const exploreFeed = document.getElementById('exploreFeed');
+    const exploreFilterLabel = document.getElementById('exploreFilterLabel');
+    const exploreSearch = document.getElementById('exploreSearch');
+    const plansPanel = document.getElementById('plansPanel');
+    const profilePanel = document.getElementById('profilePanel');
+
+    const sidebar = document.getElementById('sidebar');
+    const hammer = document.getElementById('hammer');
+    const hammerToggle = document.getElementById('hammerToggle');
+
+    let activePerson = 'partner';
+    let activeMemberId = 'partner';
+    let activePersonTab = 'messages';
+    let draftOwner = null;
+    let profileTab = 'moments';
+    let activeView = 'home';
+    let deckMode = 'solo';
+    const deckSessions = {};
+    let deckDetailsOpen = false;
+    let deckDragging = null;
+    let dragging = false;
+    let idleTimer = null;
+
+    function esc(t) {
+      return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    }
+
+    function todayShort() {
+      return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
+    }
+
+    function waLink(t) {
+      return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hi, I saw "' + t + '" on Velo.')}`;
+    }
+
+    function renderVendor() {
+      const v = vendors[vendorId];
+      sheet.style.setProperty('--w', hammerColors[v.k]);
+      const body = vendorTab === 'posts'
+        ? v.posts.map(p => `<div class="vpost">${imageMarkup(p.photo, p.title, 1080, 1350)}<div class="vpt">${esc(p.title)}<span>${esc(p.price)}</span></div><a class="ibtn fill" href="${waLink(p.title)}" target="_blank" rel="noopener" aria-label="Order ${esc(p.title)}">${ICON_CART}</a></div>`).join('')
+        : `<div class="moments vmoments">${v.memories.map(m => `<div class="tile" style="--w:${hammerColors[m.k]}">${imageMarkup(m.photo, m.text, 1080, 1350)}<span>${esc(m.text)}</span></div>`).join('')}</div>`;
+      sheet.innerHTML = `<div class="grab" data-vclose></div><button class="sheet-x" type="button" data-vclose aria-label="close">×</button><div class="vhead"><div class="vav">${imageMarkup(v.photo, v.name, 200, 200)}</div><div class="vname">${esc(v.name)}</div><div class="vsub">${esc(v.type)} · ${esc(v.area)}</div><p class="vabout">${esc(v.about)}</p><a class="hbtn" href="${waLink(v.name)}" target="_blank" rel="noopener">Message on WhatsApp</a></div><div class="ptabs"><button data-vt="posts" class="${vendorTab === 'posts' ? 'on' : ''}">Posts ${v.posts.length}</button><button data-vt="moments" class="${vendorTab === 'moments' ? 'on' : ''}">Moments ${v.memories.length}</button></div>${body}`;
+      sheetBg.classList.add('open');
+    }
+
+    function renderMomentSheet(momentId) {
+      const m = moments.find(item => item.id === momentId);
+      if (!m) return;
+      const p = people[m.k];
+      sheet.style.setProperty('--w', hammerColors[m.k]);
+      sheet.innerHTML = `
+        <div class="grab" data-vclose></div>
+        <button class="sheet-x" type="button" data-vclose aria-label="close">×</button>
+        ${imageMarkup(m.photo, m.t, 900, 1125, 'msheet-img')}
+        <div class="msheet-tag"><i></i><span>With ${esc(p.name)} · ${esc(m.when)}</span></div>
+        <div class="msheet-title">${esc(m.t)}</div>
+        <p class="msheet-note">${esc(m.note)}</p>
+        <div class="msheet-actions">
+          <button class="hbtn" type="button" data-open-world="${m.k}">Open ${esc(p.name)}'s world</button>
+          <button class="hbtn" type="button" data-replan="${m.id}" style="color:var(--text);border-color:var(--line-strong)">Do this again</button>
+        </div>
+      `;
+      sheetBg.classList.add('open');
+    }
+
+    function renderSettingsSheet() {
+      sheet.style.setProperty('--w', 'var(--amber)');
+      sheet.innerHTML = `
+        <div class="grab" data-vclose></div>
+        <button class="sheet-x" type="button" data-vclose aria-label="close">×</button>
+        <div class="vhead" style="margin-bottom:10px">
+          <div class="vav">${imageMarkup(me.photo, me.name, 200, 200)}</div>
+          <div class="vname">${esc(me.name)}</div>
+          <div class="vsub">Nottingham · 5 active worlds</div>
+        </div>
+        <div class="set-row">
+          <div class="set-lbl"><b>Quiet threshold</b><span>When a world dims on your Hammer</span></div>
+          <div class="seg">
+            ${['7d', '10d', '14d'].map(v => `<button type="button" data-qdays="${v}" class="${userPrefs.quietDays === v ? 'on' : ''}">${v}</button>`).join('')}
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-lbl"><b>iMessage handoff</b><span>Route unjoined worlds via iMessage</span></div>
+          <button type="button" class="tog ${userPrefs.imessageBridge ? 'on' : ''}" data-tog="imessageBridge" aria-label="Toggle iMessage handoff"></button>
+        </div>
+        <div class="set-row">
+          <div class="set-lbl"><b>Sunday reflection</b><span>Gentle weekly check-in nudge</span></div>
+          <button type="button" class="tog ${userPrefs.weeklyDigest ? 'on' : ''}" data-tog="weeklyDigest" aria-label="Toggle Sunday reflection"></button>
+        </div>
+      `;
+      sheetBg.classList.add('open');
+    }
+
+    const openCards = new Set();
+
+    function pickHtml(p, id) {
+      return `<div class="xpick">${Object.values(worldMembers).flat().map(person => `<button type="button" data-${p}to="${person.world}" data-${p}person="${person.id}" data-${p}id="${id}"><i style="background:${hammerColors[person.world]}"></i>${esc(person.name)}</button>`).join('')}</div>`;
+    }
+
+    let addingWorldMember = null;
+
+    function renderWorldPeople(world) {
+      const label = worldLabels[world] || 'people';
+      const members = peopleInWorld(world);
+      sheet.style.setProperty('--w', hammerColors[world]);
+      const rows = members.map(person => `<button type="button" class="world-person" data-world-member="${person.id}" data-world="${world}">${imageMarkup(person.photo, person.name, 120, 120)}<span><b>${esc(person.name)}</b><small>${esc(person.role)}</small></span><em>${person.joined ? 'On Velo' : 'Open world'}</em></button>`).join('');
+      const addForm = addingWorldMember === world
+        ? `<form class="world-add" data-world-add-form data-world="${world}"><input type="text" name="personName" placeholder="Their name" autocomplete="off" aria-label="Person’s name"><button type="submit">Add</button></form>`
+        : `<button type="button" class="world-add-open" data-world-add-open="${world}">+ Add person to ${esc(label)}</button>`;
+      sheet.innerHTML = `<div class="grab" data-vclose></div><button class="sheet-x" type="button" data-vclose aria-label="close">×</button><div class="vname">Your ${esc(label)} world</div><p class="vabout">Choose someone to open their space. Add as many people as you like.</p><div class="world-people">${rows}</div>${addForm}`;
+      sheetBg.classList.add('open');
+    }
+
+    function ideaCard(o) {
+      const open = openCards.has(o.id) ? ' open' : '';
+      const pt = o.ratio === 'pt';
+      const pic = o.photo ? `<div class="iph ${pt ? 'pt' : 'sq'}">${o.glyph ? `<svg viewBox="0 0 60 60">${o.glyph}</svg>` : ''}${imageMarkup(o.photo, o.title, 1080, pt ? 1350 : 1080)}</div>` : '';
+      const save = o.noSave ? '' : `<button class="ibtn${o.saved ? ' on' : ''}" type="button" ${o.saveAttr} aria-label="Save to dreaming">${ICON_BOOKMARK}</button>`;
+      const order = o.order ? `<a class="ibtn" href="${o.order}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">${ICON_CART}</a>` : '';
+      const note = o.note ? `<p class="inote${o.quote ? ' q' : ''}">${o.quote ? '“' + esc(o.note) + '”' : esc(o.note)}</p>` : '';
+      const meta = o.meta ? `<div class="imeta">${esc(o.meta)}</div>` : '';
+      const footer = `<div class="ifoot">${o.price ? `<span class="iprice">${esc(o.price)}</span>` : ''}<span class="sp"></span>${save}${order}</div>`;
+      return `<article class="icard${open}${o.photo ? '' : ' nopic'}" data-expand="${esc(o.id)}" style="--w:${o.color}">${pic}<div class="icap"><div class="ihead">${o.by}</div><div class="ititle"><span>${esc(o.title)}</span><i class="chev"></i></div>${note}${meta}<div class="imore"><div class="imore-in"><div class="imore-pad">${o.more || ''}</div></div></div>${footer}${o.saved ? `<div class="xdone">In ${esc(o.saved)}'s Dreaming list.</div>` : ''}${o.pick || ''}</div></article>`;
+    }
+
+    const extraDeckIdeas = [
+      { id:'extra-mum-1', world:'mum', photo:'bouquet', title:'Bring Mum a small bunch of flowers', note:'A simple bunch and a slow cup of tea can make an ordinary visit feel special.', area:'Nottingham', tags:'thoughtful · mum', category:'flowers' },
+      { id:'extra-mum-2', world:'mum', photo:'picnic', title:'Take a gentle walk together', note:'Choose an easy route and let the conversation find its own pace.', area:'Nottingham', tags:'calm · outdoors', category:'outings' },
+      { id:'extra-bestie-1', world:'bestie', photo:'coffee', title:'Catch up over a proper coffee', note:'Put your phones away and give the catch-up a little room.', area:'Nottingham', tags:'friends · easy', category:'food' },
+      { id:'extra-bestie-2', world:'bestie', photo:'games', title:'Let your friend pick the game', note:'Make a rematch out of the game you always argue about.', area:'Nottingham', tags:'playful · friends', category:'outings' },
+      { id:'extra-family-1', world:'family', photo:'jollof', title:'Cook a family favourite together', note:'Make the dish everyone remembers and share the stories that come with it.', area:'At home', tags:'family · food', category:'food' },
+      { id:'extra-family-2', world:'family', photo:'call', title:'Start a short family catch-up call', note:'Pick a time that works and invite everyone to bring one bit of news.', area:'Anywhere', tags:'family · connection', category:'home' },
+      { id:'extra-family-3', world:'family', photo:'family', title:'Ask someone to tell an old family story', note:'Choose a photo or a memory and let the details come back naturally.', area:'Anywhere', tags:'family · nostalgic', category:'home' },
+      { id:'extra-extended-1', world:'extended', photo:'call', title:'Send a warm voice note', note:'Keep it light, personal and easy to reply to whenever they have time.', area:'Anywhere', tags:'thoughtful · low pressure', category:'home' },
+      { id:'extra-extended-2', world:'extended', photo:'coffee', title:'Ask for a local coffee spot recommendation', note:'A small question can open the door to a relaxed conversation.', area:'Nottingham', tags:'easy · thoughtful', category:'food' },
+      { id:'extra-extended-3', world:'extended', photo:'beach', title:'Suggest an unhurried walk by the water', note:'Keep the plan simple and leave room to talk along the way.', area:'Whitby', tags:'calm · outdoors', category:'outings' }
+    ];
+
+    function deckIdeasFor() {
+      const session = deckSession();
+      if (session.items) return session.items;
+      const local = homeItems.map(i => ({
+        id: 'h:' + i.id, world: i.k, photo: i.photo, title: i.title, note: i.note, details: i.desc,
+        price: i.price, area: i.area, tags: i.tags.join(' · '), vendorId: i.vid || null,
+        vendorName: i.by || 'Velo', category: i.cat
+      }));
+      const shared = exploreItems.filter(x => !x.sourceHome).map(x => ({
+        id: 'x:' + x.id, world: x.k, photo: x.photo, title: x.title, note: x.note,
+        details: x.tags ? 'Good for: ' + x.tags : '', price: x.cost, area: x.area,
+        tags: [x.area, x.time].filter(Boolean).join(' · '), vendorId: x.vendorId || null,
+        vendorName: x.vendorName || 'Shared by the Velo community', category: x.category || 'idea'
+      }));
+      const pool = [...local, ...shared, ...extraDeckIdeas];
+      const shuffle = list => {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+      const deck = Object.keys(worldLabels).flatMap(world => {
+        const choices = shuffle(pool.filter(item => item.world === world)).slice(0, 5);
+        const members = peopleInWorld(world).filter(Boolean);
+        return choices.map(item => ({ ...item, personId: (members[Math.floor(Math.random() * members.length)] || people[world]).id }));
+      });
+      session.items = shuffle(deck);
+      return session.items;
+    }
+
+    function deckSession() {
+      const key = deckMode;
+      if (!deckSessions[key]) deckSessions[key] = { index: 0, saved: 0, skipped: 0, liked: 0, matches: 0, pending: 0, match: null, items: null };
+      return deckSessions[key];
+    }
+
+    function addIdeaToDreaming(person, idea) {
+      let plan = person.items.find(i => i.text === idea.title && i.stage !== 'done');
+      if (!plan) {
+        plan = { id: planId++, stage: 'dreaming', text: idea.title, when: '' };
+        person.items.push(plan);
+      }
+      return plan;
+    }
+
+    function renderDeck() {
+      const session = deckSession();
+      const items = deckIdeasFor();
+      const currentIdea = items[session.index];
+      const targetPerson = currentIdea ? personById(currentIdea.personId) : null;
+      const mode = `<div class="deck-mode"><button type="button" data-deck-mode="solo" class="${deckMode === 'solo' ? 'active' : ''}">solo</button><button type="button" data-deck-mode="shared" class="${deckMode === 'shared' ? 'active' : ''}">shared</button></div>`;
+      const sharedNote = deckMode === 'shared' && targetPerson ? `<div class="deck-shared-note"><b>Shared deck with ${esc(targetPerson.name)}.</b> Mutual likes become a match you can put into Plans.</div>` : '';
+      const progress = `<div class="deck-count"><span>${session.saved} saved</span></div>`;
+      let content = '';
+      if (session.match) {
+        const matched = session.match.idea;
+        const matchedPerson = personById(session.match.personId) || people[matched.world];
+        content = `<div class="deck-match"><img src="${imageUrl(matched.photo || 'family', 900, 1125)}" alt="${esc(matched.title)}"><div class="deck-match-body"><div class="deck-match-kicker">A shared yes</div><h2>You both liked it</h2><p>${esc(matchedPerson.name)} also saved “${esc(matched.title)}”. It’s in ${esc(matchedPerson.name)}’s Dreaming list.</p><div class="deck-match-actions"><button type="button" data-deck-match-keep>Keep dreaming</button><button type="button" class="primary" data-deck-match-plan>Make a plan</button></div></div></div>`;
+      } else if (session.index >= items.length) {
+        const count = `${session.saved} saved to Dreaming`;
+        content = `<div class="deck-empty"><h2>That’s this week’s ideas</h2><p>${count}. Your next thoughtful move is ready when you are.</p><button type="button" data-deck-plans>See plans</button></div>`;
+      } else {
+        const idea = items[session.index];
+        const person = personById(idea.personId) || people[idea.world];
+        const by = `<div class="deck-byline">${imageMarkup(person.photo, person.name, 100, 100)}<span>For ${esc(person.name)}</span></div>`;
+        content = `<div class="deck-stack"><article class="deck-card" data-deck-card style="--wc:${hammerColors[idea.world]}"><div class="deck-stamp save" data-stamp-save>✓</div><div class="deck-stamp skip" data-stamp-skip>×</div><div class="deck-photo" data-deck-details>${imageMarkup(idea.photo || 'family', idea.title, 1080, 1350)}<span class="deck-photo-label">${esc(idea.category || 'idea')}</span>${idea.price ? `<span class="deck-photo-price">${esc(idea.price)}</span>` : ''}</div><div class="deck-card-body">${by}<h2 class="deck-card-title">${esc(idea.title)}</h2><p class="deck-card-note">${esc(idea.note || idea.details)}</p><button type="button" class="deck-detail-toggle" data-deck-details><span>${deckDetailsOpen ? 'Hide details' : 'More details'}</span><span aria-hidden="true">${deckDetailsOpen ? '−' : '+'}</span></button><div class="deck-card-detail" ${deckDetailsOpen ? '' : 'hidden'}>${esc(idea.details || idea.tags || '')}${idea.vendorId ? `<div class="deck-card-links"><button type="button" data-vendor="${idea.vendorId}">Vendor profile <span aria-hidden="true">↗</span></button><a href="${waLink(idea.title)}" target="_blank" rel="noopener">Order on WhatsApp <span aria-hidden="true">↗</span></a></div>` : ''}</div></div></article></div>`;
+      }
+      homeFeed.innerHTML = `<div class="deck-target-row">${mode}</div>${sharedNote}${progress}${content}`;
+    }
+
+    function renderHome() { renderDeck(); }
+
+    function voteOnDeck(direction) {
+      const session = deckSession();
+      const items = deckIdeasFor();
+      if (session.index >= items.length || session.match) return;
+      const idea = items[session.index];
+      const person = personById(idea.personId) || people[idea.world];
+      if (direction === 'like') {
+        session.liked++;
+        if (deckMode === 'solo') {
+          addIdeaToDreaming(person, idea);
+          session.saved++;
+        } else if (session.index % 4 === 0 && session.index < items.length - 1) {
+          const plan = addIdeaToDreaming(person, idea);
+          session.matches++;
+          session.match = { idea, planId: plan.id, personId: person.id };
+          session.saved++;
+        } else session.pending++;
+      } else session.skipped++;
+      session.index++;
+      deckDetailsOpen = false;
+      renderDeck();
+    }
+
+    function costNum(c) {
+      const m = String(c).match(/\d+/);
+      return m ? +m[0] : (c ? 0 : null);
+    }
+
+    function exploreMatches(x) {
+      if (exploreKind && x.k !== exploreKind) return false;
+      let q = exploreQuery.toLowerCase().trim();
+      const m = q.match(/under\s*(?:£|gbp)?\s*(\d+)/);
+      if (m) {
+        q = q.replace(m[0], '');
+        const n = costNum(x.cost);
+        if (n === null || n > +m[1]) return false;
+      }
+      const hay = [x.title, x.area, x.cost, x.note, x.tags, x.vendorName, chipLabel[x.k], kindLabel[x.k]].join(' ').toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+    }
+
+    function renderChips() {
+      exploreFilterLabel.textContent = exploreKind ? chipLabel[exploreKind] : 'Everyone';
+    }
+
+    function renderExplore() {
+      const list = exploreItems.filter(exploreMatches);
+      exploreFeed.innerHTML = list.length ? list.map(x => {
+        const saved = exploreSaved[x.id];
+        return ideaCard({
+          id: 'x:' + x.id, color: 'var(--line-strong)',
+          by: x.vendorId && vendors[x.vendorId]
+            ? `<span class="by tap" data-vendor="${x.vendorId}"><span class="mini">${imageMarkup(vendors[x.vendorId].photo, x.vendorName, 100, 100)}</span><span class="bytxt"><b>${esc(x.vendorName)}</b><em>${esc(x.area)}</em></span></span>`
+            : (() => { const sharedPerson = peopleInWorld(x.k).find(Boolean) || people[x.k]; return `<span class="by"><span class="mini">${imageMarkup(sharedPerson.photo, sharedPerson.name, 100, 100)}</span><span class="bytxt"><b>${x.sourceHome ? 'A Velo idea' : x.mine ? 'Shared by you' : 'Shared'} · for ${esc(sharedPerson.name)}</b><em>${esc(x.area || 'Anywhere')}${x.time ? ` · ${esc(x.time)}` : ''}</em></span></span>`; })(),
+          price: x.cost, title: x.title, note: x.note, quote: !x.sourceHome, noSave: x.mine,
+          more: x.sourceHome ? `<p>${esc(x.more || '')}</p>${x.vendorId ? `<a class="ilink" data-vendor="${x.vendorId}">See ${esc(x.vendorName)}’s page ›</a>` : ''}` : (x.tags ? `<p>Good for: ${esc(x.tags)}</p>` : ''),
+          meta: x.sourceHome ? x.tags : [x.area, x.time].filter(Boolean).join(' · '), photo: x.photo, ratio: x.ratio, glyph: x.category ? glyphs[x.category] : null, saveAttr: `data-xsave="${x.id}"`, saved,
+          order: x.vendorId ? waLink(x.title) : '',
+          pick: exploreOpen === x.id && !saved ? pickHtml('x', x.id) : ''
+        });
+      }).join('') : `<p class="plan-line" style="color:var(--muted)">Nothing matches. Try a mood like soft, a place, or "under £20".</p>`;
+    }
+
+    /* ==========================================================================
+       PROFILE PULSE HAMMER & SCRAPBOOK RENDERING
+       ========================================================================== */
+    function heroHammerSvg() {
+      const isWarm = k => touch[k][1];
+      const c = k => hammerColors[k];
+      const fill = k => isWarm(k) ? c(k) : '#0d0d11';
+      const glow = k => isWarm(k) ? `style="filter:drop-shadow(0 0 6px ${c(k)}88)"` : '';
+
+      const renderCircleNode = (k, cx, cy, r) => {
+        const halo = !isWarm(k)
+          ? `<circle class="quiet-halo" cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="none" stroke="${c(k)}" stroke-width="1"/>`
+          : '';
+        return `${halo}<circle class="p-node" data-open-world="${k}" cx="${cx}" cy="${cy}" r="${r}" fill="${fill(k)}" stroke="${c(k)}" stroke-width="1.8" ${glow(k)}/>`;
+      };
+
+      const partnerHalo = !isWarm('partner')
+        ? `<rect class="quiet-halo" x="17.5" y="2" width="21" height="14" rx="3" fill="none" stroke="${c('partner')}" stroke-width="1"/>`
+        : '';
+
+      return `<svg class="hero-hammer" viewBox="0 0 56 96" width="58" height="98" aria-label="Relationship pulse hammer">
+        <path d="M28 15V40M10 40H46M10 40V68M46 40V68M10 74H46" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="28" cy="54" r="2.2" fill="#ffffff" fill-opacity="0.2"/>
+        ${partnerHalo}
+        <rect class="p-node" data-open-world="partner" x="20.5" y="5" width="15" height="9.5" rx="1.5" fill="${fill('partner')}" stroke="${c('partner')}" stroke-width="1.8" ${glow('partner')}/>
+        ${renderCircleNode('mum', 10, 40, 7.2)}
+        ${renderCircleNode('bestie', 46, 40, 6.8)}
+        ${renderCircleNode('family', 10, 74, 7.6)}
+        ${renderCircleNode('extended', 46, 74, 6.8)}
+      </svg>`;
+    }
+
+    function renderProfile() {
+      const keys = Object.keys(touch);
+      const warmCount = keys.filter(k => touch[k][1]).length;
+      const quietKeys = keys.filter(k => !touch[k][1]);
+      // Prioritize mum if quiet, otherwise pick the quietest person by days
+      const focusKey = quietKeys.includes('mum')
+        ? 'mum'
+        : (quietKeys.sort((a, b) => touch[b][2] - touch[a][2])[0] || 'partner');
+      const focusPerson = people[focusKey];
+      const focusDays = touch[focusKey][2];
+
+      const pillsHtml = keys.map(k => {
+        const [when, warm] = touch[k];
+        return `<button type="button" class="wpill ${warm ? '' : 'is-quiet'}" data-open-world="${k}" style="--wc:${hammerColors[k]}"><i style="background:${hammerColors[k]}"></i><span>${esc(people[k].name)}</span><em>${esc(when)}</em></button>`;
+      }).join('');
+
+      const reflectionLine = quietKeys.length > 0
+        ? `You showed up ${warmCount} times this week. ${esc(focusPerson.name)} hasn’t heard from you in ${focusDays} days.`
+        : `All 5 worlds are warm right now. Keep the rhythm gentle.`;
+
+      const ctaLabel = quietKeys.length > 0
+        ? `Reach out to ${esc(focusPerson.name)}`
+        : `Plan something for ${esc(people.partner.name)}`;
+
+      const body = profileTab === 'moments'
+        ? `<div class="moments profile-moments">${moments.map(m => `
+            <div class="tile" data-moment="${m.id}">
+              ${imageMarkup(m.photo, m.t, 500, 625)}
+            </div>`).join('')}</div>`
+        : keptLog.map(e => `
+            <div class="entry ${e.miss ? 'is-miss' : ''}" style="--w:${hammerColors[e.k || 'partner']}">
+              <span class="d">${esc(e.d)}</span>
+              <p>${esc(e.t)}${e.miss ? `<button type="button" class="miss-act" data-open-world="${e.k || 'mum'}">do it now ›</button>` : ''}</p>
+            </div>`).join('');
+
+      profilePanel.innerHTML = `
+        <div class="me">
+          <div class="me-av">${imageMarkup(me.photo, me.name, 120, 120)}</div>
+          <div class="me-info">
+            <div class="me-name">${esc(me.name)}</div>
+            <div class="me-sub">${esc(me.sub)}</div>
+          </div>
+          <button type="button" class="gear-btn" data-open-settings aria-label="Profile settings">${ICON_GEAR}</button>
+        </div>
+
+        <div class="ptabs">
+          <button type="button" data-ptab="moments" class="${profileTab === 'moments' ? 'on' : ''}">Moments <span>${moments.length}</span></button>
+          <button type="button" data-ptab="kept" class="${profileTab === 'kept' ? 'on' : ''}">Journal <span>${keptLog.length}</span></button>
+        </div>
+        ${body}
+      `;
+    }
+
+    const planIcons = {
+      dreaming: '<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.2 2.4"/>',
+      planning: '<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/>',
+      done: '<circle cx="9" cy="9" r="7" fill="currentColor"/><path d="M5.8 9.2l2.3 2.3 4-4.4" fill="none" stroke="#0b0b0e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    };
+    function planDateBounds() {
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const max = new Date(today);
+      const day = max.getDate();
+      max.setDate(1);
+      max.setMonth(max.getMonth() + 3);
+      max.setDate(Math.min(day, new Date(max.getFullYear(), max.getMonth() + 1, 0).getDate()));
+      return { min: localDateValue(today), max: localDateValue(max) };
+    }
+
+    function formatPlanDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return value || '';
+      const date = new Date(value + 'T12:00:00');
+      const day = date.getDate();
+      const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th' : ({ 1:'st', 2:'nd', 3:'rd' }[day % 10] || 'th');
+      const month = date.toLocaleDateString('en-GB', { month:'long' });
+      const year = date.toLocaleDateString('en-GB', { year:'2-digit' });
+      return `${day}${suffix} ${month} ${year}’`;
+    }
+
+    let datePickerPlanId = null;
+    let datePickerMonth = null;
+    function renderPlanDatePicker() {
+      const plan = findPlan(datePickerPlanId);
+      if (!plan) return;
+      const bounds = planDateBounds();
+      const minDate = new Date(bounds.min + 'T12:00:00');
+      const maxDate = new Date(bounds.max + 'T12:00:00');
+      if (!datePickerMonth) {
+        const focusDate = plan.when && /^\d{4}-\d{2}-\d{2}$/.test(plan.when) ? new Date(plan.when + 'T12:00:00') : minDate;
+        datePickerMonth = new Date(focusDate.getFullYear(), focusDate.getMonth(), 1, 12);
+      }
+      const monthStart = new Date(datePickerMonth.getFullYear(), datePickerMonth.getMonth(), 1, 12);
+      const monthEnd = new Date(datePickerMonth.getFullYear(), datePickerMonth.getMonth() + 1, 0, 12);
+      const monthValue = localDateValue(monthStart).slice(0, 7);
+      const minMonth = bounds.min.slice(0, 7);
+      const maxMonth = bounds.max.slice(0, 7);
+      const offset = (monthStart.getDay() + 6) % 7;
+      const cells = Array.from({ length: offset }, () => '<span></span>');
+      for (let day = 1; day <= monthEnd.getDate(); day++) {
+        const date = new Date(monthStart.getFullYear(), monthStart.getMonth(), day, 12);
+        const value = localDateValue(date);
+        const disabled = value < bounds.min || value > bounds.max;
+        const selected = value === plan.when;
+        const today = value === bounds.min;
+        cells.push(`<button type="button" class="plan-calendar-day${selected ? ' selected' : ''}${today ? ' today' : ''}" data-select-plan-date="${value}" ${disabled ? 'disabled' : ''}>${day}</button>`);
+      }
+      sheet.innerHTML = `<button class="sheet-x" type="button" data-vclose aria-label="Close date picker">×</button><div class="plan-calendar"><div class="plan-calendar-head"><b>${monthStart.toLocaleDateString('en-GB', { month:'long', year:'numeric' })}</b><div class="plan-calendar-nav"><button type="button" data-date-month="-1" aria-label="Previous month" ${monthValue <= minMonth ? 'disabled' : ''}>‹</button><button type="button" data-date-month="1" aria-label="Next month" ${monthValue >= maxMonth ? 'disabled' : ''}>›</button></div></div><div class="plan-calendar-grid">${['M','T','W','T','F','S','S'].map(d => `<span class="plan-calendar-weekday">${d}</span>`).join('')}${cells.join('')}</div><button type="button" class="plan-calendar-clear" data-clear-plan-date>Clear date</button></div>`;
+      sheetBg.classList.add('open');
+    }
+
+    function photoForPlan(text) {
+      const t = text.toLowerCase();
+      if (/flower|bouquet/.test(t)) return 'bouquet';
+      if (/hamper|gift/.test(t)) return 'hamper';
+      if (/book|coffee/.test(t)) return 'bookstore';
+      if (/sunset|beach|rooftop/.test(t)) return 'beach';
+      if (/game|match|cafe|link-up|controller|jenga/.test(t)) return 'games';
+      if (/photo|family|playlist/.test(t)) return 'family';
+      if (/call|voice|check-in|check in/.test(t)) return 'call';
+      if (/jollof|dinner|lunch|breakfast|food|waakye|fufu/.test(t)) return 'jollof';
+      if (/walk|morning/.test(t)) return 'picnic';
+      return 'cafe';
+    }
+
+    function plansHtml(withChips) {
+      const p = activeContact();
+      const head = withChips
+        ? `<div class="person-title" style="margin-bottom:0">Plans</div><div class="pchips">${Object.keys(worldLabels).map(k => `<button data-pk="${k}" class="${k === activePerson ? 'on' : ''}"><i style="background:${hammerColors[k]}"></i>${esc(worldLabels[k])}</button>`).join('')}</div><button type="button" class="plan-contact" data-show-contacts="${activePerson}">${imageMarkup(p.photo, p.name, 100, 100)}${esc(p.name)} ▾</button>`
+        : '';
+      const line = p.items.some(i => i.stage === 'planning') ? '' : `<p class="plan-line">Nothing on the calendar with ${esc(p.name)}. Pick one dream and give it a day.</p>`;
+      const add = `<div class="plan-add"><input class="plan-input" placeholder="A thought for ${esc(p.name)}..." /><button class="plan-btn" type="button" data-add>add</button></div>`;
+      const groups = ['dreaming', 'planning', 'done'].map(st => {
+        const rows = p.items.filter(i => i.stage === st).map(i => {
+          const right = st === 'planning'
+            ? (() => { const value = i.when && /^\d{4}-\d{2}-\d{2}$/.test(i.when) ? i.when : ''; const label = value ? formatPlanDate(value) : 'Select date'; return `<button type="button" class="date-control ${value ? 'has-date' : ''}" data-open-plan-date="${i.id}" aria-label="${value ? 'Change date: ' + label : 'Select a plan date'}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.75" y="4.25" width="14.5" height="13" rx="2.25"></rect><path d="M6.5 2.75v3M13.5 2.75v3M3 8h14"></path></svg><span>${esc(label)}</span></button>`; })()
+            : ((i.when ? `<span class="pw">${esc(formatPlanDate(i.when))}</span>` : '') + (st === 'done' ? (i.shared ? '<span class="pw">shared</span>' : `<button class="sharebtn" type="button" data-share="${i.id}">share</button>`) : ''));
+          const textAndRight = st === 'planning'
+            ? `<div class="plan-content planning"><div class="pt">${esc(i.text)}</div>${right}</div>`
+            : `<div class="pt">${esc(i.text)}</div>${right}`;
+          return `<div class="plan ${st}"><button class="mk" type="button" data-adv="${i.id}" aria-label="move on"><svg width="18" height="18" viewBox="0 0 18 18">${planIcons[st]}</svg></button>${i.photo === null ? '' : imageMarkup(i.photo || photoForPlan(i.text), i.text, 120, 150, 'plan-thumb')}${textAndRight}</div>`;
+        }).join('');
+        return rows ? `<div class="pgroup"><div class="ph">${st}</div>${rows}</div>` : '';
+      }).join('');
+      return `<div style="--w:${hammerColors[activePerson]}">${head}${line}${add}${planHint ? '<p class="hint">Tap the circle to move a plan forward.</p>' : ''}${groups}</div>`;
+    }
+
+    function renderPlansView() {
+      plansPanel.innerHTML = plansHtml(true);
+    }
+
+    function refreshPlans() {
+      renderPlansView();
+      if (activeView === 'person' && activePersonTab === 'plans') renderPersonPanel();
+    }
+
+    function addPlan(input) {
+      const text = input.value.trim();
+      if (!text) return;
+      activeContact().items.push({ id: planId++, stage: 'dreaming', text, when: '', photo: null });
+      refreshPlans();
+    }
+
+    function findPlan(id) {
+      return [...memberDirectory.values()].flatMap(p => p.items).find(i => String(i.id) === String(id));
+    }
+
+    function renderPersonPanel() {
+      const p = activeContact();
+      if (activePersonTab === 'plans') {
+        personPanel.innerHTML = plansHtml(false);
+        return;
+      }
+      const note = p.joined ? '' : `<div class="note"><b>${esc(p.name)} is not on Velo yet</b><span>Messages go through iMessage for now.</span></div>`;
+      const msgs = p.chat.map(m => `<div class="msg ${m.who}"><div class="bubble ${m.who}">${esc(m.text)}</div><div class="stamp">${esc(m.time)}</div></div>`).join('');
+      personPanel.innerHTML = `${note}<div class="chat">${msgs}</div>`;
+      personPanel.scrollTop = personPanel.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = composerInput.value.trim();
+      if (!text) return;
+      const p = activeContact();
+      p.chat.push({ who: 'you', text, time: nowTime() + (p.joined ? '' : ' · iMessage') });
+      // Update relational pulse & journal live
+      touch[activePerson] = ['now', true, 0];
+      keptLog.unshift({ d: todayShort(), k: activePerson, t: `Checked in with ${p.name}: “${text}”` });
+      composerInput.value = '';
+      expressMenu.hidden = true;
+      renderPersonPanel();
+      resetIdleTimer();
+    }
+
+    function setActivePerson(key, memberId = null) {
+      const p = memberId && personById(memberId).world === key ? personById(memberId) : peopleInWorld(key)[0];
+      if (!p) return;
+      activePerson = key;
+      activeMemberId = p.id;
+      hammerNodes.forEach(n => n.classList.toggle('active', n.dataset.key === key));
+
+      personTitle.classList.add('with-avatar');
+      personTitle.innerHTML = `${imageMarkup(p.photo, p.name, 120, 120, 'person-avatar')}<span>${esc(p.name)}<small>${esc(p.role)}</small></span>`;
+      viewPerson.style.setProperty('--world', p.color);
+      composerInput.placeholder = p.joined ? 'Type a message...' : 'Send via iMessage...';
+      if (draftOwner !== p.id) { composerInput.value = ''; draftOwner = p.id; }
+      expressMenu.hidden = true;
+
+      renderPersonPanel();
+      renderPlansView();
+      resetIdleTimer();
+    }
+
+    function setPersonTab(tab) {
+      activePersonTab = tab;
+      personTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      composer.hidden = tab !== 'messages';
+      if (composer.hidden) expressMenu.hidden = true;
+      renderPersonPanel();
+      resetIdleTimer();
+    }
+
+    function setView(view) {
+      activeView = view;
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle('active', k === view));
+
+      bottomItems.forEach(i => i.classList.toggle('active', i.dataset.view === (view === 'person' ? 'home' : view)));
+
+      if (view === 'person') renderPersonPanel();
+      if (view === 'home') renderHome();
+      if (view === 'explore') renderExplore();
+      if (view === 'plans') renderPlansView();
+      if (view === 'profile') renderProfile();
+
+      resetIdleTimer();
+    }
+
+    function openPersonWorld(key, focusCompose = false) {
+      addingWorldMember = null;
+      renderWorldPeople(key);
+    }
+
+    function closestNode(x, y) {
+      let closest = null;
+      let min = Infinity;
+      hammerNodes.forEach(node => {
+        const r = node.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = Math.hypot(cx - x, cy - y);
+        if (d < min) { min = d; closest = node; }
+      });
+      return min <= 28 ? closest : null;
+    }
+
+    function setSidebarOpen(open) {
+      sidebar.classList.toggle('is-collapsed', !open);
+      if (open) resetIdleTimer();
+      else if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    }
+
+    function resetIdleTimer() {
+      if (sidebar.classList.contains('is-collapsed')) return;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => setSidebarOpen(false), 10000);
+    }
+
+    hammerToggle.addEventListener('click', () => {
+      const shouldOpen = sidebar.classList.contains('is-collapsed');
+      setSidebarOpen(shouldOpen);
+    });
+
+    hammerNodes.forEach(node => {
+      node.addEventListener('click', () => openPersonWorld(node.dataset.key));
+    });
+
+    personTabs.forEach(tab => {
+      tab.addEventListener('click', () => setPersonTab(tab.dataset.tab));
+    });
+
+    bottomItems.forEach(item => {
+      item.addEventListener('click', () => setView(item.dataset.view));
+    });
+
+    hammer.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      hammer.setPointerCapture(e.pointerId);
+      const node = closestNode(e.clientX, e.clientY);
+      if (node) openPersonWorld(node.dataset.key);
+    });
+
+    hammer.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const node = closestNode(e.clientX, e.clientY);
+      if (node && node.dataset.key !== activePerson) openPersonWorld(node.dataset.key);
+    });
+
+    function endDrag(e) {
+      dragging = false;
+      if (hammer.hasPointerCapture(e.pointerId)) hammer.releasePointerCapture(e.pointerId);
+    }
+
+    hammer.addEventListener('pointerup', endDrag);
+    hammer.addEventListener('pointercancel', endDrag);
+
+    ['pointerdown', 'pointermove', 'click', 'touchstart'].forEach(evt => {
+      sidebar.addEventListener(evt, () => {
+        if (!sidebar.classList.contains('is-collapsed')) resetIdleTimer();
+      }, { passive: true });
+    });
+
+    expressMenu.innerHTML = expressPrompts.map(t => `<button type="button" class="prompt">${esc(t)}</button>`).join('');
+    expressBtn.addEventListener('click', () => { expressMenu.hidden = !expressMenu.hidden; resetIdleTimer(); });
+    expressMenu.addEventListener('click', (e) => {
+      const b = e.target.closest('.prompt');
+      if (!b) return;
+      composerInput.value = b.textContent;
+      expressMenu.hidden = true;
+      composerInput.focus();
+    });
+    sendBtn.addEventListener('click', sendMessage);
+    composerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    profilePanel.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-ptab]');
+      if (t) {
+        profileTab = t.dataset.ptab;
+        renderProfile();
+        return;
+      }
+      const mom = e.target.closest('[data-moment]');
+      if (mom) {
+        renderMomentSheet(mom.dataset.moment);
+        return;
+      }
+      if (e.target.closest('[data-open-settings]')) {
+        renderSettingsSheet();
+        return;
+      }
+    });
+
+    document.querySelector('.phone').insertAdjacentHTML('beforeend', '<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>');
+    const sheetBg = document.getElementById('sheetBg');
+    const sheet = document.getElementById('sheet');
+    renderChips();
+    exploreSearch.addEventListener('input', (e) => { exploreQuery = e.target.value; renderExplore(); });
+    document.addEventListener('click', (e) => {
+      const openPlanDate = e.target.closest('[data-open-plan-date]');
+      if (openPlanDate) { datePickerPlanId = Number(openPlanDate.dataset.openPlanDate); datePickerMonth = null; renderPlanDatePicker(); return; }
+      const dateMonth = e.target.closest('[data-date-month]');
+      if (dateMonth) { datePickerMonth = new Date(datePickerMonth.getFullYear(), datePickerMonth.getMonth() + Number(dateMonth.dataset.dateMonth), 1, 12); renderPlanDatePicker(); return; }
+      const chooseDate = e.target.closest('[data-select-plan-date]');
+      if (chooseDate) { const plan = findPlan(datePickerPlanId); if (plan) plan.when = chooseDate.dataset.selectPlanDate; datePickerPlanId = null; datePickerMonth = null; sheetBg.classList.remove('open'); refreshPlans(); return; }
+      if (e.target.closest('[data-clear-plan-date]')) { const plan = findPlan(datePickerPlanId); if (plan) plan.when = ''; datePickerPlanId = null; datePickerMonth = null; sheetBg.classList.remove('open'); refreshPlans(); return; }
+      const dw = e.target.closest('[data-deck-world]');
+      if (dw) { setActivePerson(dw.dataset.deckWorld, peopleInWorld(dw.dataset.deckWorld)[0]?.id); renderDeck(); return; }
+      const dm = e.target.closest('[data-deck-mode]');
+      if (dm) { deckMode = dm.dataset.deckMode; deckDetailsOpen = false; renderDeck(); return; }
+      if (e.target.closest('[data-deck-skip]')) { voteOnDeck('skip'); return; }
+      if (e.target.closest('[data-deck-like]')) { voteOnDeck('like'); return; }
+      if (e.target.closest('[data-deck-details]')) { deckDetailsOpen = !deckDetailsOpen; renderDeck(); return; }
+      if (e.target.closest('[data-deck-match-keep]')) { deckSession().match = null; renderDeck(); return; }
+      if (e.target.closest('[data-deck-match-plan]')) {
+        const match = deckSession().match;
+        if (match) { const plan = findPlan(match.planId); if (plan) plan.stage = 'planning'; deckSession().match = null; const matchedPerson = personById(match.personId); setActivePerson(matchedPerson.world, matchedPerson.id); setPersonTab('plans'); setView('person'); }
+        return;
+      }
+      if (e.target.closest('[data-deck-plans]')) { setView('plans'); return; }
+      const showContacts = e.target.closest('[data-show-contacts]');
+      if (showContacts) { renderWorldPeople(showContacts.dataset.showContacts); return; }
+      const addOpen = e.target.closest('[data-world-add-open]');
+      if (addOpen) { addingWorldMember = addOpen.dataset.worldAddOpen; renderWorldPeople(addingWorldMember); sheet.querySelector('input[name="personName"]')?.focus(); return; }
+      const memberButton = e.target.closest('[data-world-member]');
+      if (memberButton) {
+        sheetBg.classList.remove('open');
+        setActivePerson(memberButton.dataset.world, memberButton.dataset.worldMember);
+        setPersonTab('messages'); setView('person');
+        return;
+      }
+      const ow = e.target.closest('[data-open-world]');
+      if (ow) {
+        sheetBg.classList.remove('open');
+        openPersonWorld(ow.dataset.openWorld, Boolean(ow.dataset.focusCompose));
+        return;
+      }
+      const rep = e.target.closest('[data-replan]');
+      if (rep) {
+        const m = moments.find(item => item.id === rep.dataset.replan);
+        if (m) {
+          addIdeaToDreaming(peopleInWorld(m.k)[0], { title: m.t });
+          sheetBg.classList.remove('open');
+          setActivePerson(m.k);
+          setPersonTab('plans');
+          setView('person');
+        }
+        return;
+      }
+      const qd = e.target.closest('[data-qdays]');
+      if (qd) {
+        userPrefs.quietDays = qd.dataset.qdays;
+        renderSettingsSheet();
+        return;
+      }
+      const tg = e.target.closest('[data-tog]');
+      if (tg) {
+        const key = tg.dataset.tog;
+        userPrefs[key] = !userPrefs[key];
+        renderSettingsSheet();
+        return;
+      }
+      const adv = e.target.closest('[data-adv]');
+      if (adv) {
+        planHint = false;
+        const it = findPlan(adv.dataset.adv);
+        if (it.stage === 'dreaming') it.stage = 'planning';
+        else if (it.stage === 'planning') {
+          it.stage = 'done';
+          it.when = todayShort();
+          touch[activePerson] = ['now', true, 0];
+          keptLog.unshift({ d: todayShort(), k: activePerson, t: `${it.text} with ${activeContact().name}.` });
+          moments.unshift({
+            id: 'm' + Date.now(),
+            t: it.text,
+            photo: photoForPlan(it.text),
+            k: activePerson,
+            when: `${todayShort()} · Completed`,
+            note: `Moved from plans to done with ${activeContact().name}.`
+          });
+        } else {
+          it.stage = 'planning';
+          it.when = '';
+        }
+        refreshPlans();
+        return;
+      }
+      if (e.target.closest('[data-vclose]') || e.target.id === 'sheetBg') { sheetBg.classList.remove('open'); return; }
+      const vo = e.target.closest('[data-vendor]');
+      if (vo) { vendorId = vo.dataset.vendor; vendorTab = 'moments'; renderVendor(); return; }
+      const vt = e.target.closest('[data-vt]');
+      if (vt) { vendorTab = vt.dataset.vt; renderVendor(); return; }
+      const hs = e.target.closest('[data-hsave]');
+      if (hs) { homeOpen = homeOpen === hs.dataset.hsave ? null : hs.dataset.hsave; renderHome(); return; }
+      const ht = e.target.closest('[data-hto]');
+      if (ht) {
+        const x = homeItems.find(i => i.id === ht.dataset.hid);
+        const recipient = personById(ht.dataset.hperson);
+        addIdeaToDreaming(recipient, { title: x.title });
+        homeSaved[x.id] = recipient.name;
+        homeOpen = null;
+        renderHome();
+        return;
+      }
+      const xs = e.target.closest('[data-xsave]');
+      if (xs) { exploreOpen = exploreOpen === xs.dataset.xsave ? null : xs.dataset.xsave; renderExplore(); return; }
+      const xt = e.target.closest('[data-xto]');
+      if (xt) {
+        const x = exploreItems.find(i => String(i.id) === xt.dataset.xid);
+        const recipient = personById(xt.dataset.xperson);
+        addIdeaToDreaming(recipient, { title: x.title });
+        exploreSaved[x.id] = recipient.name;
+        exploreOpen = null;
+        renderExplore();
+        return;
+      }
+      if (e.target.closest('[data-open-explore-filter]')) {
+        const options = [['all', 'Everyone'], ...Object.keys(chipLabel).map(k => [k, chipLabel[k]])];
+        sheet.innerHTML = `<div class="sheet-head"><b>Filter Explore</b><button type="button" data-vclose aria-label="Close">×</button></div><div class="explore-filter-options">${options.map(([key, label]) => `<button type="button" data-filter-choice="${key}" class="${(exploreKind || 'all') === key ? 'selected' : ''}"><span>${label}</span><span>${(exploreKind || 'all') === key ? '✓' : ''}</span></button>`).join('')}</div>`;
+        sheetBg.classList.add('open'); return;
+      }
+      const xk = e.target.closest('[data-filter-choice]');
+      if (xk) { exploreKind = xk.dataset.filterChoice === 'all' ? null : xk.dataset.filterChoice; sheetBg.classList.remove('open'); renderChips(); renderExplore(); return; }
+      const sh = e.target.closest('[data-share]');
+      if (sh) {
+        const it = findPlan(sh.dataset.share);
+        it.shared = true;
+        exploreItems.unshift({ id: 'm' + it.id, k: activePerson, title: it.text, area: 'Nottingham', cost: '', time: '', tags: '', note: '', mine: true });
+        refreshPlans();
+        return;
+      }
+      const ex = e.target.closest('[data-expand]');
+      if (ex && !e.target.closest('a, button')) {
+        const id = ex.dataset.expand;
+        if (openCards.has(id)) openCards.delete(id); else openCards.add(id);
+        ex.classList.toggle('open');
+        return;
+      }
+      const pk = e.target.closest('[data-pk]');
+      if (pk) { setActivePerson(pk.dataset.pk, peopleInWorld(pk.dataset.pk)[0]?.id); return; }
+      const add = e.target.closest('[data-add]');
+      if (add) addPlan(add.parentElement.querySelector('.plan-input'));
+    });
+    document.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-world-add-form]');
+      if (!form) return;
+      e.preventDefault();
+      const name = form.elements.personName.value.trim();
+      if (!name) return;
+      const world = form.dataset.world;
+      const id = `person-${Date.now()}`;
+      const person = addWorldMember(world, id, name, worldLabels[world], 'portraitFred');
+      addingWorldMember = null;
+      renderWorldPeople(world);
+      setActivePerson(world, person.id);
+    });
+    let deckDrag = null;
+    let deckAnimating = false;
+    let deckSuppressClick = false;
+
+    function triggerDeckSwipe(direction) {
+      if (deckAnimating) return;
+      const card = homeFeed.querySelector('[data-deck-card]');
+      if (!card) return;
+      deckAnimating = true;
+      const saveStamp = card.querySelector('[data-stamp-save]');
+      const skipStamp = card.querySelector('[data-stamp-skip]');
+      if (direction === 'like' && saveStamp) { saveStamp.style.opacity = '1'; saveStamp.style.transform = 'translate(-50%, -50%) scale(1.2)'; }
+      if (direction === 'skip' && skipStamp) { skipStamp.style.opacity = '1'; skipStamp.style.transform = 'translate(-50%, -50%) scale(1.2)'; }
+      card.classList.remove('is-dragging');
+      card.classList.add(direction === 'like' ? 'fly-right' : 'fly-left');
+      setTimeout(() => {
+        deckAnimating = false;
+        voteOnDeck(direction);
+      }, 220);
+    }
+
+    homeFeed.addEventListener('pointerdown', e => {
+      if (deckAnimating) return;
+      const card = e.target.closest('[data-deck-card]');
+      if (!card || e.target.closest('button, a')) return;
+      deckDrag = {
+        card,
+        startX: e.clientX,
+        startY: e.clientY,
+        startTime: Date.now(),
+        dx: 0,
+        dy: 0,
+        id: e.pointerId,
+        saveStamp: card.querySelector('[data-stamp-save]'),
+        skipStamp: card.querySelector('[data-stamp-skip]')
+      };
+      card.classList.add('is-dragging');
+      try { card.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    homeFeed.addEventListener('pointermove', e => {
+      if (!deckDrag || deckDrag.id !== e.pointerId) return;
+      const dx = e.clientX - deckDrag.startX;
+      const dy = e.clientY - deckDrag.startY;
+      deckDrag.dx = dx;
+      deckDrag.dy = dy;
+      const rot = dx * 0.045;
+      deckDrag.card.style.transform = `translate3d(${dx}px, ${dy * 0.22}px, 0) rotate(${rot}deg)`;
+      const strength = Math.min(1, Math.abs(dx) / 90);
+      if (deckDrag.saveStamp) { deckDrag.saveStamp.style.opacity = dx > 12 ? String(strength) : '0'; deckDrag.saveStamp.style.transform = `translate(-50%, -50%) scale(${0.55 + strength * 0.65})`; }
+      if (deckDrag.skipStamp) { deckDrag.skipStamp.style.opacity = dx < -12 ? String(strength) : '0'; deckDrag.skipStamp.style.transform = `translate(-50%, -50%) scale(${0.55 + strength * 0.65})`; }
+    });
+
+    function finishDeckDrag(e) {
+      if (!deckDrag || deckDrag.id !== e.pointerId) return;
+      const { card, dx, startTime, saveStamp, skipStamp } = deckDrag;
+      try { card.releasePointerCapture(e.pointerId); } catch (_) {}
+      deckDrag = null;
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = Math.abs(dx) / elapsed;
+      if (Math.abs(dx) > 10) deckSuppressClick = true;
+      if (Math.abs(dx) > 72 || (Math.abs(dx) > 42 && velocity > 0.45)) {
+        triggerDeckSwipe(dx > 0 ? 'like' : 'skip');
+      } else {
+        card.classList.remove('is-dragging');
+        card.style.transform = '';
+        if (saveStamp) { saveStamp.style.opacity = '0'; saveStamp.style.transform = ''; }
+        if (skipStamp) { skipStamp.style.opacity = '0'; skipStamp.style.transform = ''; }
+      }
+      setTimeout(() => { deckSuppressClick = false; }, 60);
+    }
+
+    homeFeed.addEventListener('pointerup', finishDeckDrag);
+    homeFeed.addEventListener('pointercancel', finishDeckDrag);
+    homeFeed.addEventListener('click', e => {
+      if (deckSuppressClick && e.target.closest('[data-deck-card]')) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+
+    document.addEventListener('keydown', e => {
+      if (activeView !== 'home' || e.target.matches('input, textarea, select')) return;
+      if (e.key === 'ArrowRight') triggerDeckSwipe('like');
+      if (e.key === 'ArrowLeft') triggerDeckSwipe('skip');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.classList.contains('plan-input')) addPlan(e.target);
+    });
+    document.addEventListener('change', (e) => {
+      if (!e.target.dataset.when) return;
+      const plan = findPlan(e.target.dataset.when);
+      if (!plan) return;
+      const bounds = planDateBounds();
+      if (e.target.value && (e.target.value < bounds.min || e.target.value > bounds.max)) {
+        e.target.value = plan.when || '';
+        return;
+      }
+      plan.when = e.target.value;
+      refreshPlans();
+    });
+
+    setActivePerson(activePerson);
+    setPersonTab(activePersonTab);
+    setView('home');
+    setSidebarOpen(true);
+  </script>
+
+
+</body></html>
